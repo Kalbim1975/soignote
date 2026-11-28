@@ -1,5 +1,5 @@
 /* Guide SMUR : chapitres et fiches médicaments.
-   Synthèse rédigée d'après le Guide thérapeutique SMUR-Urgences du SAMU 64A (édition 2019).
+   Guide SMUR version 2 (2026) : adapté du Guide thérapeutique SMUR-Urgences (édition 2019) et mis à jour.
    Format d'un protocole : {id, ch, t, sub, f:[ids de fiches Soignote liées], s:[[titre de section, [lignes]]], p:"pages du guide"} */
 const SMUR_CH={
   med:{n:"Médicaments",c:"--c-pharma"},neuro:{n:"Neurologie",c:"--c-neuro"},cv:{n:"Cardio-vasculaire",c:"--c-cardio"},
@@ -15,7 +15,7 @@ D("gamma","Repères de dilution et calcul de débit PSE","Unités, dilutions sta
  ["Formules de débit PSE (ml/h)",["µg/kg/min : poso × 60 × poids ÷ (1 000 × concentration en mg/ml)","µg/kg/h : poso × poids ÷ (1 000 × concentration)","mg/kg/h : poso × poids ÷ concentration","mg/kg/j : poso × poids ÷ (24 × concentration)","UI/kg/h : poso × poids ÷ concentration en UI/ml","Le calculateur SAP de l'onglet Doses fait ces calculs"]]],"p. 9-10",["calculs"]),
 D("actilyse","Actilyse","Altéplase (rt-PA), thrombolytique",[
  ["Préparation",["PSE 50 mg dans 50 ml = 1 mg/ml"]],
- ["Posologie",["EP : bolus 10 mg puis 90 mg sur 2 h","AVC : 0,9 mg/kg sur 1 h dont 10 % en bolus (par le neurologue)"]],
+ ["Posologie",["EP : bolus 10 mg puis 90 mg sur 2 h","AVC : 0,9 mg/kg sur 1 h dont 10 % en bolus (max 90 mg)","V2 : la ténectéplase est désormais le thrombolytique de 1re intention de l'AVC (avis HAS 2024) ; l'altéplase reste possible"]],
  ["Contre-indications",["Voir la fiche « Contre-indications de la thrombolyse »"]]],"p. 11",["avc","ep"]),
 D("acupan","Acupan","Néfopam, antalgique palier 1",[
  ["Présentation",["Ampoule 2 ml = 20 mg"]],
@@ -79,7 +79,7 @@ D("clottafact","Clottafact","Fibrinogène",[["Posologie",["Hémorragie sévère 
 D("contramal","Contramal","Tramadol, palier 2",[["Posologie",["Injectable 100 mg : 2 à 4 fois/j en perfusion de 15 min","LP 100 mg × 2/j, max 400 mg/j"]]],"p. 17",["antalgiques"]),
 D("cordarone","Cordarone","Amiodarone, antiarythmique classe III",[
  ["Indications",["Troubles du rythme auriculaires, jonctionnels et ventriculaires, arrêt cardiaque"]],
- ["Posologie",["Ampoule 3 ml = 150 mg, diluer au G5 %","Attaque : 5 mg/kg en 30 min (adulte 2 ampoules)","Entretien : PSE 150 mg / 30 ml (5 mg/ml) en mg/kg/j","AC : 300 mg après le 3e choc, 150 mg ensuite"]],
+ ["Posologie",["Ampoule 3 ml = 150 mg, diluer au G5 %","Attaque : 5 mg/kg en 30 min (adulte 2 ampoules)","Entretien : PSE 150 mg / 30 ml (5 mg/ml) en mg/kg/j","AC : 300 mg après le 3e choc, 150 mg après le 5e (ERC 2025 : lidocaïne possible à la place)"]],
  ["Contre-indications / précautions",["Troubles de conduction, allergie à l'iode, grossesse","Veinotoxique : VVP de bon calibre, IV lente"]]],"p. 17",["fa","acr"]),
 D("cyanokit","Cyanokit","Hydroxocobalamine (vitamine B12)",[
  ["Indication",["Suspicion d'intoxication aux cyanures : fumées en espace clos, suie au nez/bouche + symptômes"]],
@@ -167,7 +167,7 @@ D("malacef","Malacef","Artésunate IV",[
  ["Posologie",["2,4 mg/kg à H0, H12, H24 puis 1 fois/j pendant 3 j"]]],"p. 30",["palu"]),
 D("mannitol","Mannitol 20 %","",[["Indication / posologie",["HTIC, glaucome : 20 ml/10 kg en 30 min, toutes les 6 h"]]],"p. 30",["tc"]),
 D("metalyse","Métalyse","Ténectéplase",[
- ["Posologie",["SCA ST+ : dose (ml) = poids (kg) ÷ 10, bolus IV lent, max 10 ml","Incompatible avec le glucosé"]]],"p. 30",["sca"]),
+ ["Posologie",["SCA ST+ : dose (ml) = poids (kg) ÷ 10, bolus IV lent, max 10 ml","AVC ischémique (V2, AMM 2024) : 0,25 mg/kg, max 25 mg, en bolus unique dans les 4 h 30, sur décision du neurologue","Incompatible avec le glucosé"]]],"p. 30",["sca"]),
 D("morphine","Morphine","Chlorhydrate de morphine",[
  ["Titration IV",["1 ml (10 mg) dans 10 ml = 1 mg/ml","Bolus 2 à 5 mg (enfant 0,1 mg/kg ; 2 mg après 70 ans)","Puis demi-dose toutes les 5 à 10 min jusqu'à l'analgésie"]],
  ["Autres voies",["SC : 0,5 mg/kg/j (5 à 10 mg toutes les 6 h)","PCA : bolus 1 mg, période réfractaire 5 à 10 min"]],

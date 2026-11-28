@@ -221,6 +221,14 @@ body.printing .map svg{max-width:70px}
 @media (max-width:640px){.fgrid{grid-template-columns:minmax(0,1fr) 92px;gap:10px}.blocks{grid-template-columns:minmax(0,1fr)} nav.tabs{margin-left:0;width:100%;overflow-x:auto;padding-bottom:2px}.tab{white-space:nowrap}.hero{padding-top:22px}.grid{grid-template-columns:1fr;gap:12px}.card{padding:15px 14px}.results{margin-top:14px}.ecg-grid{grid-template-columns:1fr}}
 @media (max-width:460px){.news2-row{grid-template-columns:1fr}.news2-total{align-items:flex-start;flex-direction:column;gap:2px}.privacy-grid{grid-template-columns:1fr}}
 /* Guide SMUR */
+.gpages{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:12px}
+.gpage{display:block;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:6px;text-decoration:none;color:var(--muted);font-size:.8rem;text-align:center}
+.gpage img{width:100%;height:auto;display:block;border-radius:8px;background:#fff;aspect-ratio:621/875}
+.gviewer{padding-block:14px 40px;max-width:720px;margin:0 auto}
+.gviewer img{width:100%;height:auto;display:block;border-radius:12px;border:1px solid var(--line);background:#fff;margin-top:10px;aspect-ratio:621/875}
+.gnav{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:10px}
+.gnav .btn{min-height:44px;min-width:96px}
+.gnav select{font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
 .smur-card .tag{background:var(--c)}
 .smur-card .pg{font-size:.75rem;color:var(--muted)}
 .smur-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
@@ -1854,7 +1862,7 @@ function renderHome(){
       <div class="home-actions"><button class="btn primary" data-home="list">Voir les fiches</button><button class="btn" data-home="doses">Outils et doses</button></div>
     </div>
     <div class="home-grid" aria-label="Accès rapides">
-      <button class="quick-card" data-home="smur"><span class="qicon">✚</span><strong>Guide SMUR</strong><span>${SMUR.length} protocoles et médicaments d’urgence, classés par thème.</span></button>
+      <button class="quick-card" data-home="smur"><span class="qicon">✚</span><strong>Guide SMUR v2</strong><span>${SMUR.length} protocoles et médicaments d’urgence, classés par thème.</span></button>
       <button class="quick-card" data-home="list"><span class="qicon">▦</span><strong>${F.length} fiches</strong><span>Pathologies classées par spécialité, avec recherche et favoris.</span></button>
       <button class="quick-card" data-home="dilutions"><span class="qicon">⌁</span><strong>Dilutions & calculs</strong><span>Volume à prélever, dilution finale, perfusions, SAP et oxygène.</span></button>
       <button class="quick-card" data-home="gas"><span class="qicon">◌</span><strong>Gaz du sang</strong><span>Retrouvez directement les fiches qui contiennent les éléments de gaz du sang.</span></button>
@@ -2594,7 +2602,7 @@ function renderDoses(){
   if(dosesSub==="edm") mountShadow(DZ_CSS,DZ_HTML,DZ_INIT); else mountShadow(CI_CSS,CI_HTML,CI_INIT);
 }
 
-/* ===== Guide SMUR (synthèse du Guide thérapeutique SMUR-Urgences SAMU 64A, 2019) ===== */
+/* ===== Guide SMUR version 2 ===== */
 const SMUR_INDEX=new Map(SMUR.map(p=>[p.id,p]));
 const SMUR_TXT=new Map(SMUR.map(p=>[p.id,norm([p.t,p.sub,SMUR_CH[p.ch].n,...p.s.flatMap(([h,l])=>[h,...l])].join(" "))]));
 const SMUR_BY_FICHE=new Map();SMUR.forEach(p=>p.f.forEach(fid=>{if(!SMUR_BY_FICHE.has(fid))SMUR_BY_FICHE.set(fid,[]);SMUR_BY_FICHE.get(fid).push(p)}));
@@ -2614,14 +2622,15 @@ function renderSmurList(){
   const chs=Object.keys(SMUR_CH);
   app.innerHTML=`<section class="hero">
     <div class="eyebrow">Urgences · SMUR</div>
-    <h1>Le guide SMUR, <mark>par thème</mark>.</h1>
-    <p>Protocoles et médicaments d’urgence repris du Guide thérapeutique SMUR-Urgences (SAMU 64A, 2019), réécrits et reliés aux fiches Soignote.</p>
+    <h1>Guide SMUR <mark>version 2</mark>.</h1>
+    <p>Version 2 : protocoles et médicaments d’urgence adaptés du Guide thérapeutique SMUR-Urgences (édition 2019), mis à jour sur les recommandations récentes et reliés aux fiches Soignote.</p>
     <div class="stats"><span><b>${SMUR.filter(p=>p.ch!=="med").length}</b> protocoles</span><span><b>${SMUR.filter(p=>p.ch==="med").length}</b> médicaments</span><span><b>${chs.length}</b> thèmes</span></div>
     <div class="search"><svg viewBox="0 0 24 24" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
       <input id="sq" type="search" placeholder="Rechercher : noradrénaline, ISR, éclampsie…" value="${esc(smurState.q)}" aria-label="Rechercher dans le guide SMUR"></div>
     <div class="chips"><button class="chip" data-sch="" aria-pressed="${!smurState.ch}">Tous</button>
       ${chs.map(c=>`<button class="chip" style="--c:${smurCol(c)}" data-sch="${c}" aria-pressed="${smurState.ch===c}">${SMUR_CH[c].n}</button>`).join("")}</div>
-    <div class="smur-warn">Guide de 2019 : certaines recommandations ont évolué depuis. Vérifier les protocoles de ton service et la prescription médicale avant tout geste.</div>
+    ${GUIDE_OK?`<p style="margin:14px 0 0"><a class="btn primary" href="#guide-9" id="gopen" style="text-decoration:none;display:inline-block">Feuilleter le guide page par page (schémas)</a></p>`:""}
+    <div class="smur-warn">Version 2 : les mises à jour sont signalées « V2 » (ERC 2025, HAS AVC, Surviving Sepsis 2021, ESC 2023, ANSM). Vérifie toujours les protocoles de ton service et la prescription médicale avant tout geste.</div>
   </section>
   <div class="results"><span><strong>${list.length}</strong> résultat${list.length>1?"s":""}</span>${q||smurState.ch?`<button class="btn" id="sclear">Réinitialiser</button>`:""}</div>
   <section class="grid">${list.length?list.map(smurCard).join(""):`<div class="empty">Aucun protocole ne correspond. Essaie un autre mot.</div>`}</section>`;
@@ -2630,6 +2639,37 @@ function renderSmurList(){
   app.querySelectorAll("[data-sch]").forEach(b=>b.onclick=()=>{smurState.ch=b.dataset.sch||null;renderSmurList()});
   document.getElementById("sclear")?.addEventListener("click",()=>{smurState={ch:null,q:""};renderSmurList()});
   app.querySelectorAll("[data-smur]").forEach(b=>b.onclick=()=>{location.hash=b.dataset.smur});
+  document.getElementById("gopen")?.addEventListener("click",()=>{gReturn=""});
+}
+const G_MIN=9,G_MAX=210;
+const gsrc=n=>`guide/${String(n).padStart(3,"0")}.jpg`;
+/* Les pages du guide ne sont présentes que dans la version privée : on les détecte au chargement. */
+let GUIDE_OK=false;
+{const probe=new Image();probe.onload=()=>{GUIDE_OK=true;if(state.view==="smur"||/^#(smur|guide)/.test(location.hash))route()};probe.src=gsrc(G_MIN);}
+function smurPages(p){
+  const out=[];String(p.p).replace(/^p\.\s*/,"").split(",").forEach(part=>{const m=part.trim().match(/^(\d+)(?:\s*-\s*(\d+))?/);if(!m)return;const a=+m[1],b=m[2]?+m[2]:a;for(let i=a;i<=b&&out.length<8;i++)if(i>=G_MIN&&i<=G_MAX&&!out.includes(i))out.push(i)});
+  return out;
+}
+let gReturn="";
+function renderGuidePage(n){
+  if(!GUIDE_OK){go("smur");return}
+  n=Math.min(G_MAX,Math.max(G_MIN,n));
+  const related=SMUR.filter(p=>smurPages(p).includes(n));
+  app.innerHTML=`<section class="gviewer">
+    <button class="back" id="gback">← ${gReturn&&SMUR_INDEX.has(gReturn)?"Retour au protocole":"Guide SMUR"}</button>
+    <div class="gnav"><button class="btn" id="gprev" ${n<=G_MIN?"disabled":""}>‹ Page ${n-1}</button>
+      <select id="gsel" aria-label="Aller à la page">${Array.from({length:G_MAX-G_MIN+1},(_,i)=>i+G_MIN).map(i=>`<option value="${i}" ${i===n?"selected":""}>Page ${i}</option>`).join("")}</select>
+      <button class="btn" id="gnext" ${n>=G_MAX?"disabled":""}>Page ${n+1} ›</button></div>
+    <img src="${gsrc(n)}" alt="Page ${n} du Guide thérapeutique SMUR-Urgences">
+    ${related.length?`<div class="smur-links">${related.map(x=>`<a class="chip" style="--c:${smurCol(x.ch)};text-decoration:none" href="#${x.id}">${esc(x.t)}</a>`).join("")}</div>`:""}
+    <div class="smur-src">Page ${n} de l’édition 2019 du guide. Pour les points mis à jour, se fier au texte « V2 » du protocole.</div>
+  </section>`;
+  const goP=k=>{location.hash="guide-"+k};
+  document.getElementById("gprev").onclick=()=>goP(n-1);
+  document.getElementById("gnext").onclick=()=>goP(n+1);
+  document.getElementById("gsel").onchange=e=>goP(+e.target.value);
+  document.getElementById("gback").onclick=()=>{if(gReturn&&SMUR_INDEX.has(gReturn)){location.hash=gReturn}else{history.replaceState(null,"",location.pathname+location.search);go("smur")}};
+  window.scrollTo(0,0);
 }
 function renderSmurProto(id){
   const p=SMUR_INDEX.get(id);if(!p){go("smur");return}
@@ -2640,17 +2680,19 @@ function renderSmurProto(id){
     <div class="fhead"><span class="tag">${esc(SMUR_CH[p.ch].n)}</span><h2>${esc(p.t)}</h2>${p.sub?`<div class="sub">${esc(p.sub)}</div>`:""}
       ${fiches.length?`<div class="smur-links">${fiches.map(f=>`<a class="chip" style="--c:${col(f.cat)};text-decoration:none" href="#${f.id}">Fiche : ${esc(f.t)}</a>`).join("")}</div>`:""}</div>
     <div class="blocks">${p.s.map(([h,l])=>`<div class="blk${l.length>3||p.s.length===1?" wide":""}${/^⚠/.test(h)?" alert":""}"><h3>${esc(h)}</h3>${ul(l)}</div>`).join("")}</div>
+    ${(()=>{const pg=GUIDE_OK?smurPages(p):[];return pg.length?`<div class="blk wide" style="margin-top:14px"><h3>Schémas et page${pg.length>1?"s":""} du guide</h3><div class="gpages">${pg.map(n=>`<a class="gpage" href="#guide-${n}" data-gp="${n}"><img loading="lazy" src="${gsrc(n)}" alt="Page ${n} du guide">Page ${n}</a>`).join("")}</div></div>`:""})()}
     ${same.length?`<div class="smur-links">${same.map(x=>`<a class="chip" style="--c:${smurCol(x.ch)};text-decoration:none" href="#${x.id}">${esc(x.t)}</a>`).join("")}</div>`:""}
-    <div class="smur-src">Source : Guide thérapeutique SMUR-Urgences, SAMU 64A, édition 2019 (${esc(p.p)}). Synthèse réécrite pour la révision. Les doses et protocoles peuvent avoir évolué : ils ne remplacent ni la prescription médicale, ni les protocoles de ton service.</div>
+    <div class="smur-src">Guide SMUR version 2, adapté du Guide thérapeutique SMUR-Urgences 2019 (${esc(p.p)}) et mis à jour (mentions « V2 »). Support de révision : il ne remplace ni la prescription médicale, ni les protocoles de ton service.</div>
   </article>`;
   document.getElementById("sback").onclick=()=>{history.replaceState(null,"",location.pathname+location.search);go("smur")};
+  app.querySelectorAll("[data-gp]").forEach(a=>a.addEventListener("click",()=>{gReturn=p.id}));
   window.scrollTo(0,0);
 }
 
 function go(v){state.view=v;setTabs(v);if(v==="home")renderHome();else if(v==="quiz")renderQuiz();else if(v==="doses")renderDoses();else if(v==="privacy")renderPrivacy();else if(v==="smur")renderSmurList();else renderList(v==="fav");window.scrollTo(0,0)}
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{if(location.hash)history.replaceState(null,"",location.pathname+location.search);go(b.dataset.view)});
 document.getElementById("home").onclick=()=>{state.cat=null;state.q="";if(location.hash)history.replaceState(null,"",location.pathname+location.search);go("home")};
-function route(){const id=location.hash.slice(1);if(id==="doses"){go("doses");return}if(id==="smur"){go("smur");return}if(SMUR_INDEX.has(id)){setTabs("smur");renderSmurProto(id);return}if(id&&F.some(f=>f.id===id)){setTabs("list");renderFiche(id)}else go(state.view)}
+function route(){const id=location.hash.slice(1);if(id==="doses"){go("doses");return}if(id==="smur"){go("smur");return}if(SMUR_INDEX.has(id)){setTabs("smur");renderSmurProto(id);return}const gm=id.match(/^guide-(\d+)$/);if(gm){setTabs("smur");renderGuidePage(+gm[1]);return}if(id&&F.some(f=>f.id===id)){setTabs("list");renderFiche(id)}else go(state.view)}
 window.addEventListener("hashchange",route);
 const setHdr=()=>{const h=document.querySelector("header.top");if(h)document.documentElement.style.setProperty("--hdr",(h.offsetHeight)+"px")};
 setHdr();window.addEventListener("resize",setHdr);

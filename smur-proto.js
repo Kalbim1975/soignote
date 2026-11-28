@@ -1,4 +1,4 @@
-/* Guide SMUR : protocoles cliniques par chapitre (synthèse du Guide SMUR-Urgences SAMU 64A, 2019). */
+/* Guide SMUR : protocoles cliniques par chapitre (Guide SMUR version 2 (2026), adapté de l'édition 2019 et mis à jour). */
 const P=(ch,id,t,sub,s,p,f)=>({id:"smur-"+id,ch,t,sub,s,p,f:f||[]});
 SMUR.push(
 /* ===== Neurologie ===== */
@@ -15,9 +15,9 @@ P("neuro","me","Mort encéphalique","Critères avant prélèvement",[
 P("neuro","avc","AVC : filière thrombolyse et thrombectomie","Accueil, délais, contre-indications",[
  ["Accueil IOA",["Éligible thrombolyse/thrombectomie : salle d'urgence vitale","Température, PA aux 2 bras, glycémie capillaire"]],
  ["En salle",["Poids, ECG, 2 VVP, bilan « thrombolyse », dosage AOD si traitement","Score NIHSS puis appel du neurologue","Imagerie : IRM, ou angio-TDM selon disponibilité"]],
- ["Thrombolyse (neurologue)",["Début des signes < 4 h 30","INR < 1,3 : possible ; 1,3 à 1,7 : à discuter ; > 1,7 : non","On n'antagonise pas un AVK pour pouvoir thrombolyser","Déficit au réveil : IRM de perfusion","Pas d'aspirine ni d'héparine après thrombolyse"]],
+ ["Thrombolyse (neurologue)",["Début des signes < 4 h 30 (ou dernière heure vu normal)","V2 : ténectéplase 0,25 mg/kg (max 25 mg) en bolus unique, en 1re intention ; altéplase 0,9 mg/kg possible","INR < 1,3 : possible ; 1,3 à 1,7 : à discuter ; > 1,7 : non","On n'antagonise pas un AVK pour pouvoir thrombolyser","Déficit au réveil : IRM de perfusion","Pas d'aspirine ni d'héparine après thrombolyse"]],
  ["Thrombectomie",["Début < 6 h (jusqu'à 12 h pour le tronc basilaire), échec ou CI de la thrombolyse","Indication posée par le neurologue"]],
- ["⚠ À vérifier",["Fenêtres et molécules ont évolué depuis 2019 (ténectéplase, imagerie de perfusion) : suivre le protocole local"]]],"p. 48-49",["avc"]),
+ ["Mise à jour V2",["Recommandations HAS sur la prise en charge précoce de l'AVC actualisées en 2025 (ténectéplase, AVC mineur, thrombectomie) : appliquer la filière locale"]]],"p. 48-49",["avc"]),
 P("neuro","avc-sans","AVC sans thrombolyse, AIT, AVC hémorragique","",[
  ["Infarctus cérébral non thrombolysé",["Aspirine 300 mg/j 3 jours puis 160 mg/j","HBPM préventive","Glycémie tolérée jusqu'à 2,5 g/l, sinon insuline IVSE","PA : objectif < 220/130, sinon nicardipine"]],
  ["AIT",["Signes brutaux < 1 h avec imagerie normale","IRM avec vaisseaux le jour ; la nuit TDM, aspirine et unité neurovasculaire"]],
@@ -76,13 +76,13 @@ P("cv","dai","Défibrillateur implantable et aimant","Conduite selon les chocs",
 P("cv","acr","Arrêt cardiaque : RCP spécialisée","Algorithmes",[
  ["Diagnostic",["Inconscience, absence de respiration normale (gasps = arrêt), absence de pouls"]],
  ["RCP",["30 compressions / 2 insufflations, 100-120/min, 5 cm","Scope/défibrillateur, VVP ou intraosseuse, adrénaline, intubation","Après intubation : massage continu + 1 insufflation toutes les 10 s","Enfant : 5 insufflations puis 15 compressions / 2 insufflations"]],
- ["Asystolie, rythme non choquable",["Adrénaline 1 mg toutes les 3 à 5 min dès que possible"]],
- ["FV, TV sans pouls",["Choc, 2 min de RCP, analyse ; adrénaline après le 2e choc puis toutes les 4 min","Amiodarone 300 mg après le 3e choc, 150 mg ensuite","FV devant témoin : jusqu'à 3 chocs d'emblée"]],
+ ["Asystolie, rythme non choquable",["Adrénaline 1 mg dès que possible, puis toutes les 3 à 5 min (ERC 2025)"]],
+ ["FV, TV sans pouls",["Choc, 2 min de RCP, analyse","Adrénaline 1 mg après le 3e choc, puis toutes les 3 à 5 min (ERC 2025)","Amiodarone 300 mg après le 3e choc, 150 mg après le 5e ; lidocaïne en alternative","FV devant témoin : jusqu'à 3 chocs d'emblée"]],
  ["Relais d'un DSA",["Laisser finir la séquence analyse-choc avant de changer d'appareil"]]],"p. 75-76",["acr"]),
 P("cv","acr-causes","Arrêt cardiaque : causes réversibles","4 H et 4 T",[
  ["Traitements étiologiques",["Hypovolémie : remplissage ; hypokaliémie : KCl 10 mEq en 30 min","Hyperkaliémie : bicarbonate et calcium ; acidose : bicarbonate 1 mEq/kg","EP : thrombolyse (Actilyse) ; SCA : ténectéplase si circulation efficace","Pneumothorax suffocant, tamponnade : ponction-drainage","Cyanures : Cyanokit ; tricycliques : lactate de sodium","Inhibiteurs calciques : calcium ; anesthésiques locaux : Intralipide","Torsades de pointes : magnésium 1 g"]],
  ["Particularités",["Hypothermie et intoxication aux cardiotropes : RCP prolongée","Hypothermie, anesthésiques locaux : pas d'antiarythmiques"]]],"p. 77",["acr"]),
-P("cv","post-ac","Après l'arrêt : contrôle de la température","",[["Repères",["Objectif 32 à 36 °C pendant au moins 24 h","En préhospitalier : prévenir l'hyperthermie sans refroidissement agressif","Enregistrement des arrêts cardiaques dans le registre RéAC"]]],"p. 78",["acr"]),
+P("cv","post-ac","Après l'arrêt : contrôle de la température","Mis à jour en V2",[["Recommandation actuelle (ERC-ESICM 2022, confirmée en 2025)",["Patient resté comateux : surveiller la température centrale en continu","Prévenir activement la fièvre (> 37,7 °C) pendant au moins 72 h","Preuves insuffisantes pour une hypothermie systématique à 32-36 °C ; ne pas réchauffer activement un patient légèrement hypotherme","Pas de refroidissement préhospitalier par perfusion froide"]],["Ancienne pratique (édition 2019)",["Objectif 32 à 36 °C pendant 24 h avec sérum salé à 4 °C : abandonné comme règle systématique"]],["Registre",["Déclarer chaque arrêt cardiaque dans le registre RéAC selon l'organisation du service"]]],"p. 78",["acr"]),
 P("cv","chocs","États de choc","Signes et étiologies",[
  ["Signes",["Pâleur, marbrures, sueurs, TRC > 3 s","PAS < 90, PAM < 70 ou chute de 40 mmHg ; tachycardie","Oligurie < 0,5 ml/kg/h, confusion, lactates > 2 mmol/l"]],
  ["Mécanismes",["Hypovolémique : déshydratation, hémorragie, brûlure","Cardiogénique : infarctus, trouble du rythme, cardiopathie","Obstructif : tamponnade, pneumothorax, EP","Vasoplégique : anaphylaxie, sepsis, choc médullaire, toxique"]]],"p. 79",["sepsis","chochemo","chocardio","anaphylaxie"]),
@@ -100,12 +100,12 @@ P("cv","sca-diag","SCA : diagnostic ECG","ST+, BBG, territoires",[
 P("cv","sca-strat","SCA ST+ : stratégie de reperfusion","Délais et traitements",[
  ["Délais",["ECG qualifiant → salle de coronarographie ≤ 120 min (≤ 60 min si infarctus antérieur vu < 2 h)","Coronarographie possible < 60 min : angioplastie primaire","Sinon et sans contre-indication : thrombolyse"]],
  ["Conditionnement systématique",["ECG toutes les 15 min, VVP au bras gauche, scope, PA, SpO2","O2 seulement si SpO2 < 94 % ou Killip > 1","Morphine titrée ; trinitrine si PAS > 110"]],
- ["Thrombolyse",["Ténectéplase : dose (ml) = poids ÷ 10","Énoxaparine < 75 ans : 0,3 ml IV + 0,1 ml/10 kg SC (max 1 ml) ; > 75 ans : 0,075 ml/10 kg SC","Insuffisant rénal : HNF 50 UI/kg (max 4 000) puis 20 UI/kg/h","Aspirine 250 mg IV + clopidogrel 600 mg"]],
- ["Angioplastie primaire",["Énoxaparine 0,5 mg/kg IV (HNF si insuffisance rénale)","Aspirine 250 mg IV + prasugrel 60 mg (sinon ticagrélor 180 mg, sinon clopidogrel 600 mg)","Raser radiales et fémorales"]],
+ ["Thrombolyse",["Ténectéplase : dose (ml) = poids ÷ 10 (V2 : demi-dose discutée après 75 ans)","Énoxaparine < 75 ans : 0,3 ml IV + 0,1 ml/10 kg SC (max 1 ml) ; > 75 ans : 0,075 ml/10 kg SC","Insuffisant rénal : HNF 50 UI/kg (max 4 000) puis 20 UI/kg/h","Aspirine 250 mg IV + clopidogrel (V2, ESC 2023 : 300 mg, 75 mg après 75 ans ; l'édition 2019 indiquait 600 mg)"]],
+ ["Angioplastie primaire",["Énoxaparine 0,5 mg/kg IV (HNF si insuffisance rénale)","Aspirine 250 mg IV","P2Y12 : prasugrel 60 mg (sinon ticagrélor 180 mg, sinon clopidogrel 600 mg)","V2 (ESC 2023) : prétraitement préhospitalier par P2Y12 non systématique ; le donner selon le protocole local et le cardiologue","Raser radiales et fémorales"]],
  ["Pas d'anticoagulant si",["Anticoagulant pris < 6 h, ou AOD (selon la prise)"]]],"p. 83-85",["sca"]),
 P("cv","sca-nst","SCA sans sus-décalage","Risque et stratégie",[
  ["Très haut risque → coronarographie ≤ 2 h",["Angor réfractaire, équivalent ST+, IC, choc, TV/FV"]],
- ["Moyen à haut risque → coronarographie ≤ 24 h",["Modifications ST/T, troponine élevée, FE ≤ 40 %, antécédents","Aspirine, ticagrélor (clopidogrel si CI), énoxaparine"]],
+ ["Moyen à haut risque → coronarographie ≤ 24 h",["Modifications ST/T, troponine élevée, FE ≤ 40 %, antécédents","Aspirine, énoxaparine","V2 (ESC 2023) : pas de prétraitement par P2Y12 si coronarographie précoce prévue ; sinon ticagrélor (clopidogrel si CI)"]],
  ["Bas risque",["Antalgie, aspirine, cycle de troponine"]],
  ["Troponine ultrasensible",["< 14 ng/l : pas d'infarctus si douleur > 3 h ; sinon contrôle à 3 h","Élévation significative : > 30 % entre H0 et H3"]],
  ["Scores",["GRACE (risque ischémique) et CRUSADE (risque hémorragique)"]]],"p. 86-87",["sca","angor"]),
@@ -248,7 +248,7 @@ P("inf","meningite","Méningite bactérienne","Bilan, PL, antibiotiques",[
  ["Traitement",["Dexaméthasone 10 mg × 4/j (enfant 0,15 mg/kg) juste avant l'antibiotique","Pneumocoque ou examen direct négatif : céfotaxime 300 mg/kg/j ou ceftriaxone 100 mg/kg/j","Méningocoque : céfotaxime 200 mg/kg/j ou ceftriaxone 75 mg/kg/j","Listéria : amoxicilline 200 mg/kg/j + gentamicine","Herpès : aciclovir 10-15 mg/kg × 3/j"]],
  ["LCR",["Bactérien : trouble, > 500 éléments, polynucléaires, glycorachie basse","Viral : clair, lymphocytes, glycorachie normale","Lactates LCR < 3,2 mmol/l : bactérien très peu probable"]]],"p. 156-160",["meningite"]),
 P("inf","pl","Ponction lombaire","Technique",[["Technique",["Espace L4-L5, asepsie, anesthésie locale","Aiguille fine atraumatique, 2 résistances (ligament puis dure-mère), 4 à 7 cm","4 tubes de 8 à 10 gouttes","Repos allongé 6 h et hydratation"]],["Céphalée post-PL",["Décubitus, hydratation, caféine ; blood-patch si pas d'amélioration à 48 h"]]],"p. 161",["meningite"]),
-P("inf","sepsis","Choc septique","Stratégie initiale",[["Prise en charge",["Scope, PA, diurèse, SpO2 ; lactates, hémocultures","Antibiotique dans l'heure","Cristalloïdes 500 ml en 15 min selon la réponse (pas d'HEA)","Noradrénaline si échec du remplissage ou d'emblée si PAS < 70","Avis du réanimateur"]]],"p. 162",["sepsis"]),
+P("inf","sepsis","Choc septique","Mis à jour en V2 (Surviving Sepsis Campaign 2021)",[["Prise en charge",["Scope, PA, diurèse, SpO2 ; lactates, hémocultures avant l'antibiotique sans le retarder","Antibiotique dans l'heure en cas de choc ou de sepsis probable","Cristalloïdes : environ 30 ml/kg dans les 3 premières heures, par bolus réévalués (recommandation faible : adapter au patient)","Noradrénaline en 1re intention si PAM < 65 mmHg sans attendre la fin du remplissage ; possible sur VVP au début","Objectif PAM ≥ 65 mmHg ; suivre lactates et temps de recoloration","Pas d'HEA (suspendus en France depuis 2022)","Avis du réanimateur"]],["Repère",["Le qSOFA ne doit plus servir seul au dépistage du sepsis"]]],"p. 162",["sepsis"]),
 P("inf","iu","Infections urinaires","Cystite, pyélonéphrite, homme",[
  ["Cystite simple",["Femme < 65 ans sans facteur de risque : bandelette","Fosfomycine-trométamol dose unique ; 2e intention pivmécillinam 5 j"]],
  ["Cystite à risque de complication",["ECBU, traitement adapté à l'antibiogramme (nitrofurantoïne, fosfomycine J1-J3-J5)"]],
@@ -308,7 +308,7 @@ P("perf","vvc","Voies veineuses centrales","Sous-clavière et fémorale",[["Sous
 P("perf","debits","Débits de perfusion","Cathéters et gouttes",[["Repères",["Débit selon le cathéter : 14 G ≈ 20 l/h ; 16 G ≈ 12 l/h ; 18 G ≈ 6 l/h ; 20 G ≈ 3 l/h","1 ml = 20 gouttes (sang : 15 gouttes)","Gouttes/min = débit en ml/h ÷ 3","500 ml en 1 h ≈ 166 gouttes/min ; 1 l en 24 h ≈ 14 gouttes/min"]]],"p. 200",["calculs"]),
 P("perf","choc-hemo","Choc hémorragique","Objectifs hémodynamiques et coagulation",[
  ["Objectifs",["Sans TC : PAS 80-90, PAM 60-65","TC grave : PAS 110-120, PAM ≥ 90"]],
- ["Remplissage",["Salé 20 ml/kg (max 1 à 1,5 l) puis SSH si échec ; noradrénaline précoce"]],
+ ["Remplissage",["Salé 20 ml/kg (max 1 à 1,5 l) puis SSH 250 ml si échec ; noradrénaline précoce","V2 : plus d'HEA (suspendus en France depuis 2022)"]],
  ["Transfusion",["Risque vital : 2 à 4 CGR en moins de 30 min ; Hb cible 7-9 g/dl","Plasma/CGR entre 1/2 et 1/1 ; plaquettes > 50 G/l","Fibrinogène si ≤ 1,5 g/l ; calcium ; acide tranexamique ; PPSB si AVK ou AOD"]],
  ["Lutte contre l'hypothermie",["Réchauffer patient et solutés"]]],"p. 201",["chochemo"]),
 P("perf","transfusion","Transfusion en SMUR","Organisation et contrôle ultime",[
