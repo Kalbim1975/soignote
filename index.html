@@ -1901,6 +1901,7 @@ function renderHome(){
       <div class="home-actions"><button class="btn primary" data-home="list">Voir les fiches</button><button class="btn" data-home="doses">Outils et doses</button></div>
     </div>
     <div class="home-grid" aria-label="Accès rapides">
+      <button class="quick-card" data-home="schemas" style="border-color:var(--accent)"><span class="qicon">⇣</span><strong>Schémas · ${Object.keys(SMUR_FLOWS).length}</strong><span>Algorithmes d’urgence : arrêt cardiaque, ISR, SCA, sepsis, anaphylaxie, réa du nouveau-né…</span></button>
       <button class="quick-card" data-home="smur"><span class="qicon">✚</span><strong>Guide SMUR v2</strong><span>${SMUR.length} protocoles et médicaments d’urgence, classés par thème.</span></button>
       <button class="quick-card" data-home="list"><span class="qicon">▦</span><strong>${F.length} fiches</strong><span>Pathologies classées par spécialité, avec recherche et favoris.</span></button>
       <button class="quick-card" data-home="dilutions"><span class="qicon">⌁</span><strong>Dilutions & calculs</strong><span>Volume à prélever, dilution finale, perfusions, SAP et oxygène.</span></button>
@@ -1918,6 +1919,7 @@ function renderHome(){
   app.querySelectorAll("[data-home]").forEach(b=>b.onclick=()=>{
     const target=b.dataset.home;
     if(target==="gas"){dosesSub="gds";go("doses");return}
+    if(target==="schemas"){smurState={ch:"flow",q:""};go("smur");return}
     if(target==="dilutions"){dosesSub="calc";go("doses");return}
     if(target==="news2"){dosesSub="news2";go("doses");return}
     if(target==="clearance"){dosesSub="clearance";go("doses");return}
