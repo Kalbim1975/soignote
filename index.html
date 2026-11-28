@@ -220,6 +220,33 @@ body.printing .map svg{max-width:70px}
 .privacy-banner{margin-top:16px;padding:14px 16px;border-radius:14px;background:var(--danger-bg);border:1px solid var(--danger);color:var(--danger);font-weight:700}
 @media (max-width:640px){.fgrid{grid-template-columns:minmax(0,1fr) 92px;gap:10px}.blocks{grid-template-columns:minmax(0,1fr)} nav.tabs{margin-left:0;width:100%;overflow-x:auto;padding-bottom:2px}.tab{white-space:nowrap}.hero{padding-top:22px}.grid{grid-template-columns:1fr;gap:12px}.card{padding:15px 14px}.results{margin-top:14px}.ecg-grid{grid-template-columns:1fr}}
 @media (max-width:460px){.news2-row{grid-template-columns:1fr}.news2-total{align-items:flex-start;flex-direction:column;gap:2px}.privacy-grid{grid-template-columns:1fr}}
+/* Schémas (algorithmes) */
+.flow-wrap{margin-top:14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.flow-wrap>h3{font-size:1rem;margin-bottom:10px;color:var(--c)}
+.fl{display:flex;flex-direction:column;align-items:stretch;gap:0}
+.fl>.fn{position:relative;margin-bottom:22px}
+.fl>.fn:not(:last-child)::after{content:"";position:absolute;left:50%;bottom:-20px;width:2px;height:18px;background:var(--c);transform:translateX(-1px)}
+.fl>.fn:not(:last-child)::before{content:"";position:absolute;left:50%;bottom:-22px;border:6px solid transparent;border-top-color:var(--c);transform:translateX(-6px)}
+.fbox{border:2px solid var(--c);background:color-mix(in srgb,var(--c) 7%,var(--surface));border-radius:10px;padding:8px 10px;font-size:.92rem;text-align:center}
+.fq{border-style:dashed;font-weight:700;background:var(--surface)}
+.fa{border-color:var(--danger);background:var(--danger-bg)}
+.fo{border-color:var(--ok);background:var(--ok-bg)}
+.fbr{display:grid;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column;gap:10px}
+.fcol{display:flex;flex-direction:column;border-top:3px solid var(--c);padding-top:6px;min-width:0}
+.fcol>.flab{font-size:.78rem;font-weight:800;color:var(--c);text-align:center;margin-bottom:8px;text-transform:uppercase;letter-spacing:.04em}
+.fcol .fl>.fn{margin-bottom:18px}.fcol .fl>.fn:not(:last-child)::after{bottom:-16px;height:14px}.fcol .fl>.fn:not(:last-child)::before{bottom:-18px}
+@media (max-width:520px){.fbr{grid-auto-flow:row;grid-auto-columns:auto}.fbox{font-size:.88rem}}
+.smur-card .has-flow{font-size:.72rem;font-weight:800;color:var(--accent);text-transform:uppercase;letter-spacing:.05em}
+/* Lecteur gaz du sang */
+.gds-presets{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 14px;color:var(--muted);font-size:.9rem}
+.gds-presets .btn{min-height:40px}
+.gds-u{display:flex;gap:6px;align-items:center}.gds-u input{flex:1;min-width:0}.gds-u select{width:auto}.gds-u span{color:var(--muted);font-size:.8rem}
+.gds-lines{margin:10px 0 0;padding-left:18px;color:var(--ink);font-size:.92rem}.gds-lines li{margin:3px 0}
+.gds-a{border-radius:10px;padding:9px 12px;font-size:.92rem;border:1px solid var(--line)}
+.gds-a.bad{background:var(--danger-bg);border-color:var(--danger)}.gds-a.warn{background:color-mix(in srgb,#e0a800 14%,var(--surface));border-color:#c99a1c}.gds-a.plain{background:var(--bg)}
+.gds-tables{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.gds-t{width:100%;border-collapse:collapse;font-size:.88rem}.gds-t th,.gds-t td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left;vertical-align:top}.gds-t th{font-weight:700;color:var(--ink)}.gds-t thead th{color:var(--muted);font-size:.78rem}
+@media (max-width:640px){.gds-tables{grid-template-columns:1fr}}
 /* Guide SMUR */
 .gpages{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:12px}
 .gpage{display:block;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:6px;text-decoration:none;color:var(--muted);font-size:.8rem;text-align:center}
@@ -256,6 +283,8 @@ body.printing .map svg{max-width:70px}
 
 <script src="smur-med.js"></script>
 <script src="smur-proto.js"></script>
+<script src="smur-flows.js"></script>
+<script src="gds.js"></script>
 <script>
 const CATS={
   cardio:{n:"Cardio",c:"--c-cardio"},pneumo:{n:"Pneumo",c:"--c-pneumo"},neuro:{n:"Neuro",c:"--c-neuro"},
@@ -1865,7 +1894,7 @@ function renderHome(){
       <button class="quick-card" data-home="smur"><span class="qicon">✚</span><strong>Guide SMUR v2</strong><span>${SMUR.length} protocoles et médicaments d’urgence, classés par thème.</span></button>
       <button class="quick-card" data-home="list"><span class="qicon">▦</span><strong>${F.length} fiches</strong><span>Pathologies classées par spécialité, avec recherche et favoris.</span></button>
       <button class="quick-card" data-home="dilutions"><span class="qicon">⌁</span><strong>Dilutions & calculs</strong><span>Volume à prélever, dilution finale, perfusions, SAP et oxygène.</span></button>
-      <button class="quick-card" data-home="gas"><span class="qicon">◌</span><strong>Gaz du sang</strong><span>Retrouvez directement les fiches qui contiennent les éléments de gaz du sang.</span></button>
+      <button class="quick-card" data-home="gas"><span class="qicon">◌</span><strong>Gaz du sang</strong><span>Lecteur : acidose ou alcalose, respiratoire ou métabolique, compensation, trou anionique, acidocétose.</span></button>
       <button class="quick-card" data-home="news2"><span class="qicon">⚕</span><strong>Score NEWS2</strong><span>Évaluez automatiquement le risque de gravité à partir des constantes.</span></button>
       <button class="quick-card" data-home="clearance"><span class="qicon">↘</span><strong>Clairance rénale</strong><span>Estimez la clairance de la créatinine avec Cockcroft–Gault.</span></button>
       <button class="quick-card" data-home="bmi"><span class="qicon">▥</span><strong>IMC & surface corporelle</strong><span>Calculez l’indice de masse corporelle et la surface corporelle.</span></button>
@@ -1878,7 +1907,7 @@ function renderHome(){
   </section>`;
   app.querySelectorAll("[data-home]").forEach(b=>b.onclick=()=>{
     const target=b.dataset.home;
-    if(target==="gas"){state.cat=null;state.q="gaz du sang";go("list");return}
+    if(target==="gas"){dosesSub="gds";go("doses");return}
     if(target==="dilutions"){dosesSub="calc";go("doses");return}
     if(target==="news2"){dosesSub="news2";go("doses");return}
     if(target==="clearance"){dosesSub="clearance";go("doses");return}
@@ -2587,6 +2616,7 @@ function renderDoses(){
   app.innerHTML=`<nav class="subtabs" aria-label="Outils de calcul">
     <button class="tab" data-sub="calc" aria-pressed="${dosesSub==="calc"}">Calculs infirmiers</button>
     <button class="tab" data-sub="edm" aria-pressed="${dosesSub==="edm"}">État de mal</button>
+    <button class="tab" data-sub="gds" aria-pressed="${dosesSub==="gds"}">Gaz du sang</button>
     <button class="tab" data-sub="news2" aria-pressed="${dosesSub==="news2"}">NEWS2</button>
     <button class="tab" data-sub="clearance" aria-pressed="${dosesSub==="clearance"}">Clairance</button>
     <button class="tab" data-sub="bmi" aria-pressed="${dosesSub==="bmi"}">IMC & surface</button>
@@ -2594,6 +2624,7 @@ function renderDoses(){
     <button class="tab smur" data-sub="smur" aria-pressed="${dosesSub==="smur"}">Fiches SMUR</button>
   </nav><div id="dzhost"></div>`;
   app.querySelectorAll("[data-sub]").forEach(b=>b.onclick=()=>{dosesSub=b.dataset.sub;renderDoses()});
+  if(dosesSub==="gds"){renderGds(document.getElementById("dzhost"));return}
   if(dosesSub==="news2"){renderNews2();return}
   if(dosesSub==="clearance"){renderClearance();return}
   if(dosesSub==="bmi"){renderBMI();return}
@@ -2613,11 +2644,11 @@ function smurRelated(fid){
   return `<div class="blk wide smur-rel"><h3>Dans le Guide SMUR</h3>${list.map(p=>`<a href="#${p.id}">${esc(SMUR_CH[p.ch].n)} · ${esc(p.t)} →</a>`).join("")}</div>`;
 }
 function smurCard(p){
-  return `<button class="card smur-card" style="--c:${smurCol(p.ch)}" data-smur="${p.id}"><span class="tag">${esc(SMUR_CH[p.ch].n)}</span><h3>${esc(p.t)}</h3>${p.sub?`<p>${esc(p.sub)}</p>`:""}<span class="pg">Guide p. ${esc(String(p.p).replace(/^p\. ?/,""))}</span></button>`;
+  return `<button class="card smur-card" style="--c:${smurCol(p.ch)}" data-smur="${p.id}"><span class="tag">${esc(SMUR_CH[p.ch].n)}</span><h3>${esc(p.t)}</h3>${p.sub?`<p>${esc(p.sub)}</p>`:""}${SMUR_FLOWS[p.id]?`<span class="has-flow">▸ Schéma</span>`:""}<span class="pg">Guide p. ${esc(String(p.p).replace(/^p\. ?/,""))}</span></button>`;
 }
 function renderSmurList(){
   const q=norm(smurState.q),terms=q.split(/\s+/).filter(Boolean);
-  let list=SMUR.filter(p=>!smurState.ch||p.ch===smurState.ch);
+  let list=SMUR.filter(p=>!smurState.ch||(smurState.ch==="flow"?SMUR_FLOWS[p.id]:p.ch===smurState.ch));
   if(terms.length)list=list.filter(p=>{const t=SMUR_TXT.get(p.id);return terms.every(x=>t.includes(x))});
   const chs=Object.keys(SMUR_CH);
   app.innerHTML=`<section class="hero">
@@ -2627,7 +2658,7 @@ function renderSmurList(){
     <div class="stats"><span><b>${SMUR.filter(p=>p.ch!=="med").length}</b> protocoles</span><span><b>${SMUR.filter(p=>p.ch==="med").length}</b> médicaments</span><span><b>${chs.length}</b> thèmes</span></div>
     <div class="search"><svg viewBox="0 0 24 24" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
       <input id="sq" type="search" placeholder="Rechercher : noradrénaline, ISR, éclampsie…" value="${esc(smurState.q)}" aria-label="Rechercher dans le guide SMUR"></div>
-    <div class="chips"><button class="chip" data-sch="" aria-pressed="${!smurState.ch}">Tous</button>
+    <div class="chips"><button class="chip" data-sch="" aria-pressed="${!smurState.ch}">Tous</button><button class="chip" style="--c:var(--accent)" data-sch="flow" aria-pressed="${smurState.ch==="flow"}">Schémas · ${Object.keys(SMUR_FLOWS).length}</button>
       ${chs.map(c=>`<button class="chip" style="--c:${smurCol(c)}" data-sch="${c}" aria-pressed="${smurState.ch===c}">${SMUR_CH[c].n}</button>`).join("")}</div>
     ${GUIDE_OK?`<p style="margin:14px 0 0"><a class="btn primary" href="#guide-9" id="gopen" style="text-decoration:none;display:inline-block">Feuilleter le guide page par page (schémas)</a></p>`:""}
     <div class="smur-warn">Version 2 : les mises à jour sont signalées « V2 » (ERC 2025, HAS AVC, Surviving Sepsis 2021, ESC 2023, ANSM). Vérifie toujours les protocoles de ton service et la prescription médicale avant tout geste.</div>
@@ -2671,6 +2702,17 @@ function renderGuidePage(n){
   document.getElementById("gback").onclick=()=>{if(gReturn&&SMUR_INDEX.has(gReturn)){location.hash=gReturn}else{history.replaceState(null,"",location.pathname+location.search);go("smur")}};
   window.scrollTo(0,0);
 }
+function flowHTML(nodes){
+  return `<div class="fl">${nodes.map(n=>{
+    if(typeof n==="string")return `<div class="fn"><div class="fbox">${esc(n)}</div></div>`;
+    if(n.q)return `<div class="fn"><div class="fbox fq">${esc(n.q)}</div></div>`;
+    if(n.a)return `<div class="fn"><div class="fbox fa">${esc(n.a)}</div></div>`;
+    if(n.o)return `<div class="fn"><div class="fbox fo">${esc(n.o)}</div></div>`;
+    if(n.b)return `<div class="fn"><div class="fbr">${n.b.map(([lab,...rest])=>`<div class="fcol"><div class="flab">${esc(lab)}</div>${flowHTML(rest)}</div>`).join("")}</div></div>`;
+    return "";
+  }).join("")}</div>`;
+}
+function smurFlow(id){const fl=SMUR_FLOWS[id];return fl?`<section class="flow-wrap"><h3>Schéma · ${esc(fl.t)}</h3>${flowHTML(fl.n)}</section>`:""}
 function renderSmurProto(id){
   const p=SMUR_INDEX.get(id);if(!p){go("smur");return}
   const fiches=p.f.map(fid=>F.find(f=>f.id===fid)).filter(Boolean);
@@ -2679,6 +2721,7 @@ function renderSmurProto(id){
     <button class="back" id="sback">← Guide SMUR</button>
     <div class="fhead"><span class="tag">${esc(SMUR_CH[p.ch].n)}</span><h2>${esc(p.t)}</h2>${p.sub?`<div class="sub">${esc(p.sub)}</div>`:""}
       ${fiches.length?`<div class="smur-links">${fiches.map(f=>`<a class="chip" style="--c:${col(f.cat)};text-decoration:none" href="#${f.id}">Fiche : ${esc(f.t)}</a>`).join("")}</div>`:""}</div>
+    ${smurFlow(p.id)}
     <div class="blocks">${p.s.map(([h,l])=>`<div class="blk${l.length>3||p.s.length===1?" wide":""}${/^⚠/.test(h)?" alert":""}"><h3>${esc(h)}</h3>${ul(l)}</div>`).join("")}</div>
     ${(()=>{const pg=GUIDE_OK?smurPages(p):[];return pg.length?`<div class="blk wide" style="margin-top:14px"><h3>Schémas et page${pg.length>1?"s":""} du guide</h3><div class="gpages">${pg.map(n=>`<a class="gpage" href="#guide-${n}" data-gp="${n}"><img loading="lazy" src="${gsrc(n)}" alt="Page ${n} du guide">Page ${n}</a>`).join("")}</div></div>`:""})()}
     ${same.length?`<div class="smur-links">${same.map(x=>`<a class="chip" style="--c:${smurCol(x.ch)};text-decoration:none" href="#${x.id}">${esc(x.t)}</a>`).join("")}</div>`:""}
