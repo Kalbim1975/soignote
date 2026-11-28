@@ -3,7 +3,7 @@
      la copie en cache ne sert qu'hors connexion.
    - Fichiers fixes (manifest, icônes, polices) en « cache d'abord ».
    - À chaque nouvelle version : changer VERSION ci-dessous. Les anciens caches sont supprimés automatiquement. */
-const VERSION = "soignote-v9-2026-11-28";
+const VERSION = "soignote-v10-2026-11-29";
 const CORE = ["./", "index.html", "smur-med.js", "smur-proto.js", "smur-flows.js", "gds.js", "manifest.webmanifest", "icon-192.png", "icon-180.png", "icon-512.png"];
 
 self.addEventListener("install", (event) => {
@@ -17,7 +17,7 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== VERSION).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith("soignote-v") && k !== VERSION).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
