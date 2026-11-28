@@ -1865,6 +1865,16 @@ const readNum=(v,allowZero=false)=>{
   if(!Number.isFinite(x))return null;
   return (allowZero?x>=0:x>0)?x:null;
 };
+/* Recherche : d'abord les éléments qui contiennent tous les mots, sinon ceux qui en contiennent au moins un. */
+function searchIn(items,q,getTxt){
+  const terms=norm(q).split(/[\s,;+]+/).filter(t=>t.length>0);
+  if(!terms.length)return {list:items,partial:false};
+  const all=items.filter(x=>{const t=getTxt(x);return terms.every(w=>t.includes(w))});
+  if(all.length||terms.length===1)return {list:all,partial:false};
+  const score=x=>{const t=getTxt(x);return terms.filter(w=>t.includes(w)).length};
+  const some=items.map(x=>[x,score(x)]).filter(([,n])=>n>0).sort((a,b)=>b[1]-a[1]).map(([x])=>x);
+  return {list:some,partial:some.length>0};
+}
 /* Index de recherche : tous les champs texte de la fiche (titre, mécanisme, signes, examens, traitement, rôle, alertes, question). */
 const SEARCH_FIELDS=["t","s","one","meca","signes","exam","ttt","role","alert"];
 const searchText=f=>norm([...SEARCH_FIELDS.flatMap(k=>[].concat(f[k]||[])),f.q?.q||"",f.q?.a||"",CATS[f.cat]?.n||""].join(" "));
@@ -1928,8 +1938,6 @@ function cardHTML(f){
 
 function renderList(onlyFav){
   const q=norm(state.q);
-  let list=F.filter(f=>(!state.cat||f.cat===state.cat)&&(!onlyFav||store.fav.includes(f.id)));
-  if(q){const terms=q.split(/\s+/).filter(Boolean);list=list.filter(f=>{const txt=SEARCH_INDEX.get(f.id);return terms.every(t=>txt.includes(t))})}
   const usedCats=[...new Set(F.map(f=>f.cat))];
   app.innerHTML=`
   <section class="hero">
@@ -1942,13 +1950,24 @@ function renderList(onlyFav){
     <div class="chips"><button class="chip" data-cat="" aria-pressed="${!state.cat}">Toutes</button>
       ${usedCats.map(c=>`<button class="chip" style="--c:${col(c)}" data-cat="${c}" aria-pressed="${state.cat===c}">${CATS[c].n}</button>`).join("")}</div>
   </section>
-  <div class="results"><span><strong>${list.length}</strong> résultat${list.length>1?"s":""}</span>${q||state.cat?`<button class="btn" id="clearFilters">Réinitialiser</button>`:""}</div>
-  <section class="grid">${list.length?list.map(cardHTML).join(""):`<div class="empty">${onlyFav?"Aucun favori pour l'instant. Ouvre une fiche et touche « ☆ Favori ».":"Aucune fiche ne correspond. Essaie un autre mot ou réinitialise les filtres."}</div>`}</section>`;
+  <div id="listres"></div>`;
   const inp=document.getElementById("q");
-  inp.addEventListener("input",e=>{state.q=e.target.value;const pos=e.target.selectionStart;renderList(onlyFav);const n=document.getElementById("q");n.focus();n.setSelectionRange(pos,pos)});
-  app.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{state.cat=b.dataset.cat||null;renderList(onlyFav)});
+  let tm;const upd=()=>{state.q=inp.value;updateList(onlyFav)};
+  inp.addEventListener("input",()=>{clearTimeout(tm);tm=setTimeout(upd,120)});
+  inp.addEventListener("compositionend",upd);inp.addEventListener("search",upd);
+  inp.addEventListener("keydown",e=>{if(e.key==="Enter"){upd();inp.blur()}});
+  app.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{state.cat=b.dataset.cat||null;app.querySelectorAll(".chips .chip").forEach(c=>c.setAttribute("aria-pressed",String((c.dataset.cat||null)===state.cat)));updateList(onlyFav)});
+  updateList(onlyFav);
+}
+function updateList(onlyFav){
+  const box=document.getElementById("listres");if(!box)return;
+  const base=F.filter(f=>(!state.cat||f.cat===state.cat)&&(!onlyFav||store.fav.includes(f.id)));
+  const {list,partial}=searchIn(base,state.q,f=>SEARCH_INDEX.get(f.id));
+  const q=state.q.trim();
+  box.innerHTML=`<div class="results"><span><strong>${list.length}</strong> résultat${list.length>1?"s":""}${partial?" · aucune fiche ne contient tous les mots, voici celles qui en contiennent au moins un":""}</span>${q||state.cat?`<button class="btn" id="clearFilters">Réinitialiser</button>`:""}</div>
+  <section class="grid">${list.length?list.map(cardHTML).join(""):`<div class="empty">${onlyFav?"Aucun favori pour l'instant. Ouvre une fiche et touche « ☆ Favori ».":"Aucune fiche ne correspond. Essaie un autre mot, ou cherche dans l'onglet SMUR."}</div>`}</section>`;
   document.getElementById("clearFilters")?.addEventListener("click",()=>{state.cat=null;state.q="";renderList(onlyFav)});
-  app.querySelectorAll(".card").forEach(b=>b.onclick=()=>openFiche(b.dataset.id,"list"));
+  box.querySelectorAll(".card").forEach(b=>b.onclick=()=>openFiche(b.dataset.id,"list"));
 }
 
 const ul=a=>`<ul>${a.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`;
@@ -2647,9 +2666,6 @@ function smurCard(p){
   return `<button class="card smur-card" style="--c:${smurCol(p.ch)}" data-smur="${p.id}"><span class="tag">${esc(SMUR_CH[p.ch].n)}</span><h3>${esc(p.t)}</h3>${p.sub?`<p>${esc(p.sub)}</p>`:""}${SMUR_FLOWS[p.id]?`<span class="has-flow">▸ Schéma</span>`:""}<span class="pg">Guide p. ${esc(String(p.p).replace(/^p\. ?/,""))}</span></button>`;
 }
 function renderSmurList(){
-  const q=norm(smurState.q),terms=q.split(/\s+/).filter(Boolean);
-  let list=SMUR.filter(p=>!smurState.ch||(smurState.ch==="flow"?SMUR_FLOWS[p.id]:p.ch===smurState.ch));
-  if(terms.length)list=list.filter(p=>{const t=SMUR_TXT.get(p.id);return terms.every(x=>t.includes(x))});
   const chs=Object.keys(SMUR_CH);
   app.innerHTML=`<section class="hero">
     <div class="eyebrow">Urgences · SMUR</div>
@@ -2663,13 +2679,14 @@ function renderSmurList(){
     ${GUIDE_OK?`<p style="margin:14px 0 0"><a class="btn primary" href="#guide-9" id="gopen" style="text-decoration:none;display:inline-block">Feuilleter le guide page par page (schémas)</a></p>`:""}
     <div class="smur-warn">Version 2 : les mises à jour sont signalées « V2 » (ERC 2025, HAS AVC, Surviving Sepsis 2021, ESC 2023, ANSM). Vérifie toujours les protocoles de ton service et la prescription médicale avant tout geste.</div>
   </section>
-  <div class="results"><span><strong>${list.length}</strong> résultat${list.length>1?"s":""}</span>${q||smurState.ch?`<button class="btn" id="sclear">Réinitialiser</button>`:""}</div>
-  <section class="grid">${list.length?list.map(smurCard).join(""):`<div class="empty">Aucun protocole ne correspond. Essaie un autre mot.</div>`}</section>`;
+  <div id="smurres"></div>`;
   const inp=document.getElementById("sq");
-  inp.addEventListener("input",e=>{smurState.q=e.target.value;const pos=e.target.selectionStart;renderSmurList();const n=document.getElementById("sq");n.focus();n.setSelectionRange(pos,pos)});
-  app.querySelectorAll("[data-sch]").forEach(b=>b.onclick=()=>{smurState.ch=b.dataset.sch||null;renderSmurList()});
-  document.getElementById("sclear")?.addEventListener("click",()=>{smurState={ch:null,q:""};renderSmurList()});
-  app.querySelectorAll("[data-smur]").forEach(b=>b.onclick=()=>{location.hash=b.dataset.smur});
+  let tm;const upd=()=>{smurState.q=inp.value;updateSmurList()};
+  inp.addEventListener("input",()=>{clearTimeout(tm);tm=setTimeout(upd,120)});
+  inp.addEventListener("compositionend",upd);inp.addEventListener("search",upd);
+  inp.addEventListener("keydown",e=>{if(e.key==="Enter"){upd();inp.blur()}});
+  app.querySelectorAll("[data-sch]").forEach(b=>b.onclick=()=>{smurState.ch=b.dataset.sch||null;app.querySelectorAll("[data-sch]").forEach(c=>c.setAttribute("aria-pressed",String((c.dataset.sch||null)===smurState.ch)));updateSmurList()});
+  updateSmurList();
   document.getElementById("gopen")?.addEventListener("click",()=>{gReturn=""});
 }
 const G_MIN=9,G_MAX=210;
@@ -2713,6 +2730,16 @@ function flowHTML(nodes){
   }).join("")}</div>`;
 }
 function smurFlow(id){const fl=SMUR_FLOWS[id];return fl?`<section class="flow-wrap"><h3>Schéma · ${esc(fl.t)}</h3>${flowHTML(fl.n)}</section>`:""}
+function updateSmurList(){
+  const box=document.getElementById("smurres");if(!box)return;
+  const base=SMUR.filter(p=>!smurState.ch||(smurState.ch==="flow"?SMUR_FLOWS[p.id]:p.ch===smurState.ch));
+  const {list,partial}=searchIn(base,smurState.q,p=>SMUR_TXT.get(p.id));
+  const q=smurState.q.trim();
+  box.innerHTML=`<div class="results"><span><strong>${list.length}</strong> résultat${list.length>1?"s":""}${partial?" · aucun protocole ne contient tous les mots, voici ceux qui en contiennent au moins un":""}</span>${q||smurState.ch?`<button class="btn" id="sclear">Réinitialiser</button>`:""}</div>
+  <section class="grid">${list.length?list.map(smurCard).join(""):`<div class="empty">Aucun protocole ne correspond. Essaie un autre mot.</div>`}</section>`;
+  document.getElementById("sclear")?.addEventListener("click",()=>{smurState={ch:null,q:""};renderSmurList()});
+  box.querySelectorAll("[data-smur]").forEach(b=>b.onclick=()=>{location.hash=b.dataset.smur});
+}
 function renderSmurProto(id){
   const p=SMUR_INDEX.get(id);if(!p){go("smur");return}
   const fiches=p.f.map(fid=>F.find(f=>f.id===fid)).filter(Boolean);
