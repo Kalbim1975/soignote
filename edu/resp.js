@@ -13,16 +13,10 @@ const RESP_REF=()=>`
 <section class="news2-card rexp"><h2>Volumétrique ou barométrique : la différence</h2>
 <p>Un respirateur ne peut imposer qu'une seule des deux choses : <b>le volume</b> ou <b>la pression</b>. Celle qu'on ne règle pas dépend des poumons du patient (souplesse, résistance des bronches, efforts, fuites).</p>
 <div class="rduo">
- <div class="rbox rvol"><h3>🔴 Volumétrique</h3><p><b>On règle le volume</b> (Vt) : la machine pousse ce volume à chaque cycle, coûte que coûte.</p><p><b>Ce qui varie : la pression.</b> Poumon raide ou bronches serrées → la pression monte.</p><p><b>On surveille :</b> Pmax et pression de plateau (≤ 30 cmH2O). Alarme clé : pression haute.</p><p><b>Exemples :</b> VC, VAC, VACI.</p></div>
- <div class="rbox rbar"><h3>🔵 Barométrique</h3><p><b>On règle la pression</b> (aide inspiratoire ou pression contrôlée) : la machine monte à cette pression, pas au-delà.</p><p><b>Ce qui varie : le volume.</b> Poumon raide, bronchospasme, fatigue ou fuite → le volume baisse.</p><p><b>On surveille :</b> Vte (6 à 8 ml/kg) et ventilation minute. Alarme clé : volume bas, fuites.</p><p><b>Exemples :</b> VPC, VS-AI, CPAP, BIPAP, VNI.</p></div>
+ <div class="rbox rvol"><h3>🔴 Volumétrique</h3><p><b>On règle le volume</b> (Vt) : la machine pousse ce volume à chaque cycle, coûte que coûte.</p><p><b>Ce qui varie : la pression.</b> Poumon raide ou bronches serrées → la pression monte.</p><p><b>On surveille :</b> Pmax et pression de plateau (≤ 30 cmH2O). Alarme clé : pression haute.</p><p><b>Avantage :</b> ventilation minute garantie, le CO2 est maîtrisé.</p><p><b>Risque :</b> barotraumatisme (pneumothorax) si la pression monte.</p><p><b>Pour qui :</b> patient intubé, sédaté, curarisé (SMUR, ACR, transport).</p><p><b>Exemples :</b> VC, VAC, VACI.</p></div>
+ <div class="rbox rbar"><h3>🔵 Barométrique</h3><p><b>On règle la pression</b> (aide inspiratoire ou pression contrôlée) : la machine monte à cette pression, pas au-delà.</p><p><b>Ce qui varie : le volume.</b> Poumon raide, bronchospasme, fatigue ou fuite → le volume baisse.</p><p><b>On surveille :</b> Vte (6 à 8 ml/kg) et ventilation minute. Alarme clé : volume bas, fuites.</p><p><b>Avantage :</b> pression limitée, moins de barotraumatisme, plus confortable, compense les fuites du masque.</p><p><b>Risque :</b> hypoventilation si le volume chute sans qu’on le voie.</p><p><b>Pour qui :</b> patient qui respire (VNI, sevrage, BPCO, OAP).</p><p><b>Exemples :</b> VPC, VS-AI, CPAP, BIPAP, VNI.</p></div>
 </div>
-${R_tbl(["","Volumétrique","Barométrique"],[
- ["Paramètre imposé","Volume courant (Vt)","Pression (AI, PEP, pression inspiratoire)"],
- ["Paramètre qui subit","Pression dans les voies aériennes","Volume insufflé"],
- ["Avantage","Ventilation minute garantie : CO2 maîtrisé","Pression limitée : moins de barotraumatisme, plus confortable, compense les fuites (masque)"],
- ["Risque","Barotraumatisme si la pression monte (pneumothorax)","Hypoventilation si le volume chute sans qu'on le voie"],
- ["Surveillance","Pmax, Pplat, alarme de pression","Vte, Vm, FR, fuites, alarme de volume"],
- ["Usage type","Patient intubé, sédaté, curarisé (SMUR, ACR, transport)","Patient qui respire : VNI, sevrage, BPCO, OAP"]])}
+
 <p><b>Exemple : le patient fait un bronchospasme</b></p>
 <ul class="rlist"><li>En <b>VAC</b> à Vt 450 ml : le volume reste à 450 ml mais la pression grimpe de 20 à 45 cmH2O → l'alarme de pression sonne.</li>
 <li>En <b>VPC</b> à 20 cmH2O : la pression reste à 20 mais le volume tombe de 450 à 250 ml → hypoventilation, la PaCO2 monte, l'alarme de volume doit sonner.</li></ul>

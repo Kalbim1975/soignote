@@ -1,5 +1,5 @@
 /* Soignote édition pédagogique : service worker (page et scripts en réseau d'abord, reste en cache d'abord). */
-const VERSION = "soignote-edu-v6";
+const VERSION = "soignote-edu-v7";
 const CORE = ["./", "index.html", "edu.js", "abbr.js", "resp.js", "smur-med.js", "smur-proto.js", "smur-flows.js", "manifest.webmanifest", "icon-192.png", "icon-180.png", "icon-512.png"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(VERSION).then((c) => Promise.all(CORE.map((u) => c.add(u).catch(() => {})))).then(() => self.skipWaiting())); });
 self.addEventListener("activate", (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith("soignote-edu-") && k !== VERSION).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
