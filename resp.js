@@ -10,6 +10,25 @@ const R_tbl=(head,rows)=>`<div class="rtbl"><table><thead><tr>${head.map(h=>`<th
 
 /* ---------- Repères (contenu du guide, reformulé) ---------- */
 const RESP_REF=()=>`
+<section class="news2-card rexp"><h2>Volumétrique ou barométrique : la différence</h2>
+<p>Un respirateur ne peut imposer qu'une seule des deux choses : <b>le volume</b> ou <b>la pression</b>. Celle qu'on ne règle pas dépend des poumons du patient (souplesse, résistance des bronches, efforts, fuites).</p>
+<div class="rduo">
+ <div class="rbox rvol"><h3>🔴 Volumétrique</h3><p><b>On règle le volume</b> (Vt) : la machine pousse ce volume à chaque cycle, coûte que coûte.</p><p><b>Ce qui varie : la pression.</b> Poumon raide ou bronches serrées → la pression monte.</p><p><b>On surveille :</b> Pmax et pression de plateau (≤ 30 cmH2O). Alarme clé : pression haute.</p><p><b>Exemples :</b> VC, VAC, VACI.</p></div>
+ <div class="rbox rbar"><h3>🔵 Barométrique</h3><p><b>On règle la pression</b> (aide inspiratoire ou pression contrôlée) : la machine monte à cette pression, pas au-delà.</p><p><b>Ce qui varie : le volume.</b> Poumon raide, bronchospasme, fatigue ou fuite → le volume baisse.</p><p><b>On surveille :</b> Vte (6 à 8 ml/kg) et ventilation minute. Alarme clé : volume bas, fuites.</p><p><b>Exemples :</b> VPC, VS-AI, CPAP, BIPAP, VNI.</p></div>
+</div>
+${R_tbl(["","Volumétrique","Barométrique"],[
+ ["Paramètre imposé","Volume courant (Vt)","Pression (AI, PEP, pression inspiratoire)"],
+ ["Paramètre qui subit","Pression dans les voies aériennes","Volume insufflé"],
+ ["Avantage","Ventilation minute garantie : CO2 maîtrisé","Pression limitée : moins de barotraumatisme, plus confortable, compense les fuites (masque)"],
+ ["Risque","Barotraumatisme si la pression monte (pneumothorax)","Hypoventilation si le volume chute sans qu'on le voie"],
+ ["Surveillance","Pmax, Pplat, alarme de pression","Vte, Vm, FR, fuites, alarme de volume"],
+ ["Usage type","Patient intubé, sédaté, curarisé (SMUR, ACR, transport)","Patient qui respire : VNI, sevrage, BPCO, OAP"]])}
+<p><b>Exemple : le patient fait un bronchospasme</b></p>
+<ul class="rlist"><li>En <b>VAC</b> à Vt 450 ml : le volume reste à 450 ml mais la pression grimpe de 20 à 45 cmH2O → l'alarme de pression sonne.</li>
+<li>En <b>VPC</b> à 20 cmH2O : la pression reste à 20 mais le volume tombe de 450 à 250 ml → hypoventilation, la PaCO2 monte, l'alarme de volume doit sonner.</li></ul>
+<p><b>Modes mixtes</b> (🔴🔵) : VAC-AI ou AI avec volume garanti. La machine aide en pression mais assure un volume minimum à chaque cycle.</p>
+<p class="rwarn">À retenir : en volumétrique on regarde la pression, en barométrique on regarde le volume.</p>
+</section>
 <section class="news2-card"><h2>Modes ventilatoires</h2>
 ${R_tbl(["Mode","Principe","Type"],[
  ["VS","Ventilation spontanée",""],
@@ -257,8 +276,8 @@ function renderResp(host,opts={}){
 (function(){const s=document.createElement("style");s.textContent=`.resp .rgrid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
 .resp .rtbl{overflow-x:auto;margin:8px 0;-webkit-overflow-scrolling:touch}.resp table{border-collapse:collapse;width:100%;font-size:.88rem;min-width:280px}
 .resp th,.resp td{border:1px solid var(--line,#d6dee4);padding:6px 8px;text-align:left;vertical-align:top}.resp thead th{background:var(--role-bg,#eef5f8)}
-.resp tbody th{font-weight:700;white-space:nowrap}.resp .rlist{margin:8px 0 0;padding-left:18px}.resp .rlist li{margin:4px 0}
+.resp tbody th{font-weight:700}.resp .rexp table{table-layout:fixed;min-width:0;font-size:.82rem}.resp .rexp th,.resp .rexp td{padding:5px 6px;word-break:break-word;hyphens:auto}.resp .rexp th:first-child{width:28%}.resp .rlist{margin:8px 0 0;padding-left:18px}.resp .rlist li{margin:4px 0}
 .resp .rwarn{color:var(--danger,#b3261e);font-weight:700}.resp .ralert li{color:var(--danger,#b3261e)}.resp .rsum{font-weight:700;margin:0 0 6px}
 .resp h3{margin:12px 0 2px;font-size:1rem}.resp select{width:100%;padding:10px;border-radius:10px;border:1px solid var(--line,#ccc);background:var(--card,#fff);color:inherit;font:inherit}
 .resp .rcheck{display:flex;gap:10px;align-items:center;margin-top:12px;font-weight:700}.resp .rcheck input{width:22px;height:22px}
-.resp input.rfill{outline:2px solid #e0a400;background:rgba(224,164,0,.12)}.resp .rpre{white-space:pre-wrap;font-size:.75rem;max-height:200px;overflow:auto}`;document.head.appendChild(s)})();
+.resp input.rfill{outline:2px solid #e0a400;background:rgba(224,164,0,.12)}.resp .rexp{grid-column:1/-1}.resp .rduo{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin:10px 0}.resp .rbox{border-radius:12px;padding:10px 12px;border:1px solid var(--line,#d6dee4)}.resp .rbox p{margin:6px 0}.resp .rbox h3{margin:0 0 4px}.resp .rvol{border-left:5px solid #d32f2f}.resp .rbar{border-left:5px solid #1565c0}.resp .rpre{white-space:pre-wrap;font-size:.75rem;max-height:200px;overflow:auto}`;document.head.appendChild(s)})();
