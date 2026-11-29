@@ -1911,6 +1911,7 @@ function renderHome(){
       <button class="quick-card" data-home="bmi"><span class="qicon">▥</span><strong>IMC & surface corporelle</strong><span>Calculez l’indice de masse corporelle et la surface corporelle.</span></button>
       <button class="quick-card" data-home="renal-dose"><span class="qicon">⇩</span><strong>Posologie rénale</strong><span>Appliquez les coefficients d’un protocole validé à une dose prescrite.</span></button>
       <button class="quick-card" data-home="privacy"><span class="qicon">▣</span><strong>Confidentialité & sécurité</strong><span>Règles d’usage, données locales et précautions pour les données de santé.</span></button>
+      <button class="quick-card" data-home="lexique"><span class="qicon">Aa</span><strong>Lexique des abréviations</strong><span>HNF, P2Y12, IVSE, PAM… Touche une abréviation soulignée pour la comprendre.</span></button>
       <button class="quick-card" data-home="quiz"><span class="qicon">?</span><strong>Quiz de révision</strong><span>Des questions tirées de vos fiches, en priorité celles à revoir.</span></button>
       <button class="quick-card" data-home="fav"><span class="qicon">★</span><strong>${store.fav.length} favoris</strong><span>Retrouvez les fiches que vous voulez garder sous la main.</span></button>
     </div>
@@ -1926,6 +1927,7 @@ function renderHome(){
     if(target==="bmi"){dosesSub="bmi";go("doses");return}
     if(target==="renal-dose"){dosesSub="renal-dose";go("doses");return}
     if(target==="privacy"){go("privacy");return}
+    if(target==="lexique"){location.hash="lexique";return}
     go(target);
   });
   app.querySelectorAll("[data-cat-home]").forEach(b=>b.onclick=()=>{state.cat=b.dataset.catHome;go("list")});
@@ -2764,12 +2766,13 @@ function renderSmurProto(id){
 function go(v){state.view=v;setTabs(v);if(v==="home")renderHome();else if(v==="quiz")renderQuiz();else if(v==="doses")renderDoses();else if(v==="privacy")renderPrivacy();else if(v==="smur")renderSmurList();else renderList(v==="fav");window.scrollTo(0,0)}
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{if(location.hash)history.replaceState(null,"",location.pathname+location.search);go(b.dataset.view)});
 document.getElementById("home").onclick=()=>{state.cat=null;state.q="";if(location.hash)history.replaceState(null,"",location.pathname+location.search);go("home")};
-function route(){const id=location.hash.slice(1);if(id==="doses"){go("doses");return}if(id==="smur"){go("smur");return}if(SMUR_INDEX.has(id)){setTabs("smur");renderSmurProto(id);return}const gm=id.match(/^guide-(\d+)$/);if(gm){setTabs("smur");renderGuidePage(+gm[1]);return}if(id&&F.some(f=>f.id===id)){setTabs("list");renderFiche(id)}else go(state.view)}
+function route(){const id=location.hash.slice(1);if(id==="lexique"&&typeof renderLexique==="function"){document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-pressed","false"));renderLexique();return}if(id==="doses"){go("doses");return}if(id==="smur"){go("smur");return}if(SMUR_INDEX.has(id)){setTabs("smur");renderSmurProto(id);return}const gm=id.match(/^guide-(\d+)$/);if(gm){setTabs("smur");renderGuidePage(+gm[1]);return}if(id&&F.some(f=>f.id===id)){setTabs("list");renderFiche(id)}else go(state.view)}
 window.addEventListener("hashchange",route);
 const setHdr=()=>{const h=document.querySelector("header.top");if(h)document.documentElement.style.setProperty("--hdr",(h.offsetHeight)+"px")};
 setHdr();window.addEventListener("resize",setHdr);
 route();
 </script>
+<script src="abbr.js"></script>
 
 </body>
 </html>

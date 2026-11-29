@@ -1907,6 +1907,7 @@ function renderHome(){
       <button class="quick-card" data-home="smur"><span class="qicon">✚</span><strong>Médicaments & protocoles SMUR</strong><span>${SMUR.filter(x=>x.ch==="med").length} médicaments, ${SMUR.filter(x=>x.ch!=="med").length} protocoles, protocoles par thème et pathologie.</span></button>
       <button class="quick-card" data-home="schemas"><span class="qicon">⇢</span><strong>Schémas · ${Object.keys(SMUR_FLOWS).length}</strong><span>Algorithmes de prise en charge.</span></button>
       <button class="quick-card" data-home="train" style="border-color:var(--accent)"><span class="qicon">✎</span><strong>Entraînement calculs</strong><span>Doses, débits, PSE, O2, clairance, NEWS2, Glasgow, gaz du sang : cas fictifs corrigés.</span></button>
+      <button class="quick-card" data-home="lexique"><span class="qicon">Aa</span><strong>Lexique des abréviations</strong><span>HNF, P2Y12, IVSE, PAM… Touche une abréviation soulignée pour la comprendre.</span></button>
       <button class="quick-card" data-home="quiz"><span class="qicon">?</span><strong>Quiz de révision</strong><span>Des questions tirées de vos fiches, en priorité celles à revoir.</span></button>
       <button class="quick-card" data-home="fav"><span class="qicon">★</span><strong>${store.fav.length} favoris</strong><span>Retrouvez les fiches que vous voulez garder sous la main.</span></button>
     </div>
@@ -1923,6 +1924,7 @@ function renderHome(){
     if(target==="renal-dose"){dosesSub="renal-dose";go("doses");return}
     if(target==="privacy"){location.hash="legal-confidentialite";return}
     if(target==="train"){go("train");return}
+    if(target==="lexique"){location.hash="lexique";return}
     go(target);
   });
   app.querySelectorAll("[data-cat-home]").forEach(b=>b.onclick=()=>{state.cat=b.dataset.catHome;go("list")});
@@ -2405,15 +2407,16 @@ function renderSmurProto(id){
 function go(v){state.view=v;setTabs(v);if(v==="home")renderHome();else if(v==="quiz")renderQuiz();else if(v==="doses")renderDoses();else if(v==="privacy")renderPrivacy();else if(v==="smur")renderSmurList();else if(v==="train"){if(typeof renderTrain==="function")renderTrain()}else renderList(v==="fav");window.scrollTo(0,0)}
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{if(location.hash)history.replaceState(null,"",location.pathname+location.search);go(b.dataset.view)});
 document.getElementById("home").onclick=()=>{state.cat=null;state.q="";if(location.hash)history.replaceState(null,"",location.pathname+location.search);go("home")};
-function route(){const id=location.hash.slice(1);if(typeof renderTrain==="function"){if(id==="train"){go("train");return}const em=id.match(/^ex-(\w+)$/);if(em){setTabs("train");renderExercise(em[1]);return}if(id==="unlock"){setTabs("");renderUnlock();return}const lm=id.match(/^legal-(\w+)$/);if(lm){setTabs("");renderLegal(lm[1]);return}}if(id==="doses"){go("train");return}if(/^guide/.test(id)){go("smur");return}if(id==="doses"){go("doses");return}if(id==="smur"){go("smur");return}if(SMUR_INDEX.has(id)){setTabs("smur");renderSmurProto(id);return}const gm=id.match(/^guide-(\d+)$/);if(gm){setTabs("smur");renderGuidePage(+gm[1]);return}if(id&&F.some(f=>f.id===id)){setTabs("list");renderFiche(id)}else go(state.view)}
+function route(){const id=location.hash.slice(1);if(id==="lexique"&&typeof renderLexique==="function"){document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-pressed","false"));renderLexique();return}if(typeof renderTrain==="function"){if(id==="train"){go("train");return}const em=id.match(/^ex-(\w+)$/);if(em){setTabs("train");renderExercise(em[1]);return}if(id==="unlock"){setTabs("");renderUnlock();return}const lm=id.match(/^legal-(\w+)$/);if(lm){setTabs("");renderLegal(lm[1]);return}}if(id==="doses"){go("train");return}if(/^guide/.test(id)){go("smur");return}if(id==="doses"){go("doses");return}if(id==="smur"){go("smur");return}if(SMUR_INDEX.has(id)){setTabs("smur");renderSmurProto(id);return}const gm=id.match(/^guide-(\d+)$/);if(gm){setTabs("smur");renderGuidePage(+gm[1]);return}if(id&&F.some(f=>f.id===id)){setTabs("list");renderFiche(id)}else go(state.view)}
 window.addEventListener("hashchange",route);
 const setHdr=()=>{const h=document.querySelector("header.top");if(h)document.documentElement.style.setProperty("--hdr",(h.offsetHeight)+"px")};
 setHdr();window.addEventListener("resize",setHdr);
 route();
 </script>
 <script src="edu.js"></script>
+<script src="abbr.js"></script>
 <script>route();</script>
-<footer class="wrap edu-foot"><a href="#legal-avertissement">Avertissement pédagogique</a> · <a href="#legal-mentions">Mentions légales</a> · <a href="#legal-cgv">CGV</a> · <a href="#legal-confidentialite">Confidentialité</a> · <a href="#unlock">Version complète</a></footer>
+<footer class="wrap edu-foot"><a href="#legal-avertissement">Avertissement pédagogique</a> · <a href="#legal-mentions">Mentions légales</a> · <a href="#legal-cgv">CGV</a> · <a href="#legal-confidentialite">Confidentialité</a> · <a href="#lexique">Lexique</a> · <a href="#unlock">Version complète</a></footer>
 
 </body>
 </html>
