@@ -3,8 +3,8 @@
      la copie en cache ne sert qu'hors connexion.
    - Fichiers fixes (manifest, icônes, polices) en « cache d'abord ».
    - À chaque nouvelle version : changer VERSION ci-dessous. Les anciens caches sont supprimés automatiquement. */
-const VERSION = "soignote-v14-2026-11-29";
-const CORE = ["./", "index.html", "smur-med.js", "smur-proto.js", "smur-flows.js", "gds.js", "abbr.js", "resp.js", "ocr/tesseract.min.js", "ocr/worker.min.js", "ocr/tesseract-core-simd-lstm.wasm.js", "ocr/eng.traineddata.gz", "manifest.webmanifest", "icon-192.png", "icon-180.png", "icon-512.png"];
+const VERSION = "soignote-v15-2026-12-05";
+const CORE = ["./", "index.html", "smur-med.js", "smur-proto.js", "smur-flows.js", "gds.js", "abbr.js", "resp.js", "ocr/tesseract.min.js", "ocr/worker.min.js", "ocr/tesseract-core-simd-lstm.wasm.js", "ocr/eng.traineddata.gz", "fonts/fonts.css", "fonts/bricolage-grotesque-latin-opsz-normal.woff2", "fonts/atkinson-hyperlegible-latin-400-normal.woff2", "fonts/atkinson-hyperlegible-latin-700-normal.woff2", "fonts/atkinson-hyperlegible-latin-400-italic.woff2", "fonts/ibm-plex-mono-latin-500-normal.woff2", "fonts/ibm-plex-mono-latin-600-normal.woff2", "manifest.webmanifest", "icon-192.png", "icon-180.png", "icon-512.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -59,16 +59,14 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Fichiers fixes du site et polices Google : cache d'abord, mis en cache au premier passage.
-  const sameOrigin = url.origin === location.origin;
-  const fonts = url.hostname === "fonts.googleapis.com" || url.hostname === "fonts.gstatic.com";
-  if (!sameOrigin && !fonts) return;
+  // Fichiers fixes du site (polices comprises, hébergées localement) : cache d'abord, mis en cache au premier passage.
+  if (url.origin !== location.origin) return;
 
   event.respondWith(
     caches.match(req).then((hit) => {
       if (hit) return hit;
       return fetch(req).then((res) => {
-        if (res.ok || res.type === "opaque") {
+        if (res.ok) {
           const copy = res.clone();
           caches.open(VERSION).then((c) => c.put(req, copy));
         }
