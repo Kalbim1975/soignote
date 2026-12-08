@@ -3,7 +3,7 @@
 <head>
 <title>Soignote — Révisions IFSI</title>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://*.workers.dev; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1f6f8b">
@@ -108,6 +108,12 @@ h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0}
 .qbox{border:2px dashed var(--c);background:var(--surface)}
 .reveal{margin-top:10px}
 .answer{margin-top:10px;background:var(--ok-bg);border-radius:10px;padding:10px 12px}
+.aibox .aibtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.aibox .airow{display:flex;gap:8px;margin-top:10px}
+.aibox .airow input{flex:1;min-width:0;font:inherit;padding:9px 11px;border-radius:10px;border:1px solid var(--line,#ccc);background:var(--surface);color:inherit}
+.aibox .aiout{margin-top:10px;white-space:pre-wrap;background:var(--surface);border-radius:10px;padding:10px 12px;border:1px solid var(--line,#ddd)}
+.aibox .aiout[aria-busy="true"]{opacity:.7}
+.aibox .aiwarn{font-size:12px;opacity:.75;margin:8px 0 0}
 .note{font-size:.8rem;color:var(--muted);margin-top:18px;max-width:70ch}
 /* schéma ECG pédagogique intégré aux urgences */
 .ecg-panel{margin-top:14px;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:var(--r);padding:15px 16px}
@@ -2011,7 +2017,57 @@ function renderFiche(id){
   document.getElementById("fav").onclick=()=>{toggle("fav",id);renderFiche(id)};
   document.getElementById("done").onclick=()=>{toggle("done",id);renderFiche(id)};
   document.getElementById("rev").onclick=e=>{document.getElementById("ans").hidden=false;e.target.hidden=true};
+  aiWire(f);
   window.scrollTo(0,0);
+}
+/* ===== Assistant IA (option, nécessite du réseau) =====
+   AI_URL = adresse de la passerelle Cloudflare Worker (dossier worker/ du dépôt).
+   Vide = assistant masqué : l'appli reste 100 % hors ligne comme avant.
+   L'IA ne reçoit que le texte de la fiche, jamais de donnée personnelle, et ne donne aucune posologie. */
+const AI_URL="";
+const AI_ACTIONS={
+  quiz:"Pose-moi 3 questions de partiel sur cette fiche, une par une numérotée, puis donne les réponses corrigées à la fin sous le titre « Corrigé ».",
+  simple:"Explique-moi cette fiche plus simplement, comme à un étudiant de 1re année, en 8 lignes maximum.",
+  piege:"Quels sont les 3 pièges ou confusions classiques sur ce sujet au partiel ? Sois bref."
+};
+function aiBoxHTML(){
+  if(!AI_URL||document.body.classList.contains("printing"))return "";
+  return `<div class="blk wide aibox"><h3>Révise avec l'assistant</h3>
+    <div class="aibtns"><button class="btn primary" data-ai="quiz">Interroge-moi</button>
+    <button class="btn" data-ai="simple">Explique plus simplement</button>
+    <button class="btn" data-ai="piege">Pièges du partiel</button></div>
+    <form class="airow" id="aiform"><input id="aiq" maxlength="400" placeholder="Pose ta question sur cette fiche…" aria-label="Question pour l'assistant"><button class="btn" type="submit">Envoyer</button></form>
+    <div class="aiout" id="aiout" hidden aria-live="polite"></div>
+    <p class="aiwarn">Réponses générées par IA à partir de la fiche : elles peuvent contenir des erreurs. Aucune posologie n'est donnée, vérifie toujours avec tes cours et les protocoles.</p></div>`;
+}
+function ficheText(f){
+  const li=a=>(a||[]).map(x=>"- "+x).join("\n");
+  return `${f.t} (${f.s})\nEn une phrase : ${f.one}\nMécanisme : ${(f.meca||[]).join(" -> ")}\nSignes :\n${li(f.signes)}\nExamens :\n${li(f.exam)}\nTraitement :\n${li(f.ttt)}\nRôle infirmier :\n${li(f.role)}\nSignes d'alerte :\n${li(f.alert)}`;
+}
+async function aiAsk(f,question){
+  const out=document.getElementById("aiout"); if(!out)return;
+  out.hidden=false;
+  if(!navigator.onLine){out.textContent="Pas de réseau : l'assistant a besoin d'une connexion. La fiche, elle, reste disponible hors ligne.";return}
+  out.setAttribute("aria-busy","true"); out.textContent="L'assistant réfléchit…";
+  document.querySelectorAll(".aibox button").forEach(b=>b.disabled=true);
+  try{
+    const ctrl=new AbortController(); const t=setTimeout(()=>ctrl.abort(),30000);
+    const r=await fetch(AI_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({fiche:ficheText(f),question}),signal:ctrl.signal});
+    clearTimeout(t);
+    const d=await r.json().catch(()=>({}));
+    out.textContent=r.ok&&d.answer?d.answer:(d.error||"L'assistant est indisponible pour le moment. Réessaie dans quelques minutes.");
+  }catch(e){
+    out.textContent=e.name==="AbortError"?"L'assistant met trop de temps à répondre. Réessaie.":"Connexion impossible avec l'assistant. Vérifie ton réseau et réessaie.";
+  }finally{
+    out.removeAttribute("aria-busy");
+    document.querySelectorAll(".aibox button").forEach(b=>b.disabled=false);
+  }
+}
+function aiWire(f){
+  if(!AI_URL)return;
+  document.querySelectorAll(".aibox [data-ai]").forEach(b=>b.onclick=()=>aiAsk(f,AI_ACTIONS[b.dataset.ai]));
+  const form=document.getElementById("aiform");
+  if(form)form.onsubmit=e=>{e.preventDefault();const q=document.getElementById("aiq").value.trim();if(q)aiAsk(f,q)};
 }
 const LBL={pharma:["Mode d'action","Effets indésirables","Surveillance","Bon usage"],fonda:["Le principe","Points clés","Évaluer","Conduite à tenir"]};
 function ficheHTML(f,fav,done){
@@ -2035,6 +2091,7 @@ function ficheHTML(f,fav,done){
       ${smurRelated(f.id)}
       <div class="blk wide qbox"><h3>Question de partiel</h3><p style="margin:0">${esc(f.q.q)}</p>
         <button class="btn primary reveal" id="rev">Voir la réponse</button><div class="answer" id="ans" hidden>${esc(f.q.a)}</div></div>
+      ${aiBoxHTML()}
     </div>
     ${f.id==="epi"?`<p style="margin-top:14px"><a class="btn primary" href="#doses" onclick="dosesSub='edm'" style="text-decoration:none;display:inline-block">Calculer les doses de l'état de mal</a></p>`:""}
     <p class="note">Support de révision synthétique : il ne remplace ni tes cours, ni les protocoles de ton service, ni la prescription médicale.</p>
