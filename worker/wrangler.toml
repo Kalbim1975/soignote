@@ -1,0 +1,6 @@
+name = "soignote-ia"
+main = "soignote-ia-worker.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+ALLOWED_ORIGIN = "https://kalbim1975.github.io"
