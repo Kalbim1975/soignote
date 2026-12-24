@@ -6,8 +6,9 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#1f6f8b">
+<meta name="theme-color" content="#0c4a3f">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Soignote">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -22,95 +23,45 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
-/* Layout : appli mobile-first, barre haute collante, grille de fiches, fiche = une page en blocs */
+/* Thème « bloc » : vert de bloc opératoire en aplat, corail pour le tracé, une couleur pleine par spécialité.
+   Mobile d'abord : barre de navigation en bas, écrans colorés jusqu'à la barre d'état. */
 :root{
-  --bg:#f3f6f8; --surface:#ffffff; --ink:#14213a; --muted:#5b6880; --line:#dde3ea;
-  --accent:#1f6f8b; --accent-ink:#ffffff; --hl:#ffe27a; --danger:#c63a3a; --danger-bg:#fdecec;
-  --ok:#2f855a; --ok-bg:#e8f5ee; --role-bg:#eaf3f7;
-  --c-cardio:#d4493b; --c-pneumo:#2f9bb0; --c-neuro:#c2427e; --c-endo:#d9822b; --c-dig:#5f9e3f;
-  --c-rea:#1f2d4a; --c-psy:#6670d4; --c-mat:#d36a9a; --c-ped:#c99a1c; --c-pharma:#7a4fd0; --c-nephro:#3f7f8c;
-  --c-infectio:#8c5a3c; --c-hemato:#9b2c3f; --c-loco:#0e7c66; --c-fonda:#3e6fd8; --c-onco:#7a4f8c;
-  --body:#e9eef3; --organ:#a9b7c7;
-  --f-display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --bg:#edf3f0; --surface:#ffffff; --ink:#10241e; --muted:#4c6159; --line:#d2ded8;
+  --accent:#0b5e4f; --accent-ink:#ffffff; --hl:#ffd9ce; --danger:#b3261e; --danger-bg:#fbe5e2;
+  --ok:#1f6b3d; --ok-bg:#dff1e5; --role-bg:#d8ebe4; --soft:#d8ebe4;
+  --field:#0c4a3f; --field-ink:#ffffff; --field-mut:#bfe0d5; --pulse:#ff8266; --trace:#8fcbb9; --paper:#fbfdfc;
+  --c-cardio:#c2382b; --c-pneumo:#1b7186; --c-neuro:#b02f70; --c-endo:#a5570a; --c-dig:#3c7722;
+  --c-rea:#25406d; --c-psy:#5059c2; --c-mat:#ab4275; --c-ped:#866200; --c-pharma:#6b41c4; --c-nephro:#2b6b78;
+  --c-infectio:#7c4d30; --c-hemato:#8f2337; --c-loco:#0a6b58; --c-fonda:#2f5fc9; --c-onco:#6c4280;
+  --e-k:#c2382b; --e-ca:#0b6b7e; --e-mg:#6b41c4;
+  --body:#dfe9e4; --organ:#a3b8af;
+  --f-display:"Gabarito", system-ui, sans-serif;
   --f-body:"Atkinson Hyperlegible", system-ui, -apple-system, sans-serif;
-  --r:16px; --shadow:0 8px 28px rgba(20,33,58,.07);
+  --r:20px; --shadow:0 10px 30px rgba(12,50,42,.10);
+  --s-bg:var(--bg);--s-surface:var(--surface);--s-ink:var(--ink);--s-muted:var(--muted);--s-line:var(--line);--s-accent:var(--accent);--s-accent-ink:var(--accent-ink);--s-soft:var(--soft);
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#0f1520; --surface:#18202e; --ink:#e8edf5; --muted:#9aa7bc; --line:#2a3446;
-  --accent:#5cb8d6; --accent-ink:#0b1420; --hl:#7a6420; --danger:#ff7b7b; --danger-bg:#3a1e22;
-  --ok:#6fd39c; --ok-bg:#183326; --role-bg:#1b2d3a; --c-rea:#8ea2c9; --c-loco:#3fbf9f; --body:#222c3c; --organ:#4d5d78; color-scheme:dark;}}
+  --bg:#0a1311; --surface:#14211d; --ink:#e7f2ed; --muted:#a0b6ad; --line:#293d36;
+  --accent:#74d8bb; --accent-ink:#05231b; --hl:#5a2c21; --danger:#ff9a8f; --danger-bg:#3a1a18;
+  --ok:#86dba6; --ok-bg:#163423; --role-bg:#16352d; --soft:#16352d; --field:#0f4a3f; --paper:#101b18;
+  --e-k:#ff7d6e; --e-ca:#62c8dd; --e-mg:#b196ff; --body:#26382f; --organ:#54695f; --shadow:0 10px 30px rgba(0,0,0,.35); color-scheme:dark;}}
 :root[data-theme="dark"]{
-  --bg:#0f1520; --surface:#18202e; --ink:#e8edf5; --muted:#9aa7bc; --line:#2a3446;
-  --accent:#5cb8d6; --accent-ink:#0b1420; --hl:#7a6420; --danger:#ff7b7b; --danger-bg:#3a1e22;
-  --ok:#6fd39c; --ok-bg:#183326; --role-bg:#1b2d3a; --c-rea:#8ea2c9; --c-loco:#3fbf9f; --body:#222c3c; --organ:#4d5d78; color-scheme:dark;}
+  --bg:#0a1311; --surface:#14211d; --ink:#e7f2ed; --muted:#a0b6ad; --line:#293d36;
+  --accent:#74d8bb; --accent-ink:#05231b; --hl:#5a2c21; --danger:#ff9a8f; --danger-bg:#3a1a18;
+  --ok:#86dba6; --ok-bg:#163423; --role-bg:#16352d; --soft:#16352d; --field:#0f4a3f; --paper:#101b18;
+  --e-k:#ff7d6e; --e-ca:#62c8dd; --e-mg:#b196ff; --body:#26382f; --organ:#54695f; --shadow:0 10px 30px rgba(0,0,0,.35); color-scheme:dark;}
+/* --c : aplat de spécialité (texte blanc) ; --ct : la même teinte, lisible en texte. */
+[style*="--c:"]{--ct:var(--c)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) [style*="--c:"]{--ct:color-mix(in oklab,var(--c),white 52%)}}
+:root[data-theme="dark"] [style*="--c:"]{--ct:color-mix(in oklab,var(--c),white 52%)}
 *{box-sizing:border-box}
-body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.5}
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
-.wrap{max-width:980px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
-header.top .wrap{display:flex;align-items:center;gap:12px;padding-block:10px;flex-wrap:wrap}
-.logo{font-family:var(--f-display);font-weight:800;font-size:1.35rem;letter-spacing:-.01em;cursor:pointer;background:none;border:0;color:var(--ink);padding:0}
-.logo span{color:var(--accent)}
-nav.tabs{display:flex;gap:6px;margin-left:auto}
-.tab{font:inherit;font-size:.9rem;border:1px solid var(--line);background:transparent;color:var(--ink);padding:7px 12px;border-radius:999px;cursor:pointer;transition:background .18s ease,color .18s ease,border-color .18s ease}
-.tab[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
-button:focus-visible,input:focus-visible,.card:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0}
-.hero{padding-block:28px 8px}
-.eyebrow{font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--c-cardio);font-weight:700}
-.hero h1{font-size:clamp(1.7rem,4.5vw,2.6rem);line-height:1.1;margin-top:6px;font-weight:800}
-.hero h1 mark{background:linear-gradient(transparent 55%,var(--hl) 55%);color:inherit;padding:0 2px}
-.hero p{color:var(--muted);max-width:60ch;margin:10px 0 0}
-.stats{display:flex;gap:18px;flex-wrap:wrap;margin-top:14px;font-size:.9rem;color:var(--muted);font-variant-numeric:tabular-nums}
-.stats b{color:var(--ink);font-size:1.1rem}
-.search{margin-top:18px;position:relative}
-.search input{width:100%;font:inherit;padding:12px 14px 12px 40px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
-.search svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:18px;height:18px;stroke:var(--muted);fill:none}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-.chip{font:inherit;font-size:.9rem;font-weight:700;border:2px solid var(--c,var(--muted));background:transparent;color:var(--c,var(--ink));padding:5px 13px;border-radius:999px;cursor:pointer}
-.chip[aria-pressed="true"]{background:var(--c,var(--ink));color:#fff}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;padding-block:20px 40px}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;cursor:pointer;display:flex;flex-direction:column;gap:6px;text-align:left;font:inherit;color:inherit;position:relative;box-shadow:0 1px 0 rgba(20,33,58,.02);transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
-.card:hover,.card:focus-visible{border-color:var(--c);box-shadow:var(--shadow);transform:translateY(-2px)}
-.tag{display:inline-block;font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:#fff;background:var(--c);padding:2px 8px;border-radius:6px;align-self:flex-start}
-.card h3{font-size:1.1rem}
-.card p{margin:0;color:var(--muted);font-size:.92rem}
-.card .marks{position:absolute;top:12px;right:14px;display:flex;gap:4px;font-size:.8rem}
 .dot-ok{color:var(--ok)} .dot-fav{color:var(--c-endo)}
-.empty{grid-column:1/-1;color:var(--muted);padding:30px 16px;text-align:center;background:var(--surface);border:1px dashed var(--line);border-radius:var(--r)}
-.results{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px;color:var(--muted);font-size:.9rem}
-.results strong{color:var(--ink)}
 /* fiche */
-.fiche{padding-block:18px 48px}
-.back{font:inherit;background:none;border:0;color:var(--accent);cursor:pointer;padding:4px 0;font-weight:700}
-.fhead{border-top:6px solid var(--c);background:var(--surface);border-radius:var(--r);padding:18px;margin-top:10px;border-left:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
-.fhead h2{font-size:clamp(1.5rem,4vw,2.1rem);margin-top:8px;font-weight:800}
-.fhead .sub{color:var(--muted);margin-top:2px}
-.oneline{margin-top:14px;background:var(--bg);border-radius:10px;padding:10px 12px}
-.oneline b{font-family:var(--f-display);font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--c);display:block}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
-.btn{font:inherit;font-size:.9rem;font-weight:700;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:8px 14px;border-radius:10px;cursor:pointer}
-.btn[aria-pressed="true"]{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
-.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
-.blocks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
-.blk{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;min-width:0}
-.blk h3{font-size:1rem;display:flex;align-items:center;gap:8px;margin-bottom:8px}
-.blk h3 .n{width:24px;height:24px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-size:.8rem}
-.blk ul{margin:0;padding-left:18px} .blk li{margin:3px 0}
-.blk.wide{grid-column:1/-1}
-.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.flow span.step{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:.92rem}
-.flow span.arr{color:var(--c);font-weight:700}
-.blk.role{background:var(--role-bg);border-color:var(--accent)}
-.blk.role h3{color:var(--accent)}
-.blk.alert{background:var(--danger-bg);border-color:var(--danger)}
-.blk.alert h3{color:var(--danger)}
-.qbox{border:2px dashed var(--c);background:var(--surface)}
 .reveal{margin-top:10px}
-.answer{margin-top:10px;background:var(--ok-bg);border-radius:10px;padding:10px 12px}
 .note{font-size:.8rem;color:var(--muted);margin-top:18px;max-width:70ch}
 /* schéma ECG pédagogique intégré aux urgences */
-.ecg-panel{margin-top:14px;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:var(--r);padding:15px 16px}
 .ecg-panel h3{font-size:1.05rem;margin-bottom:5px}
 .ecg-panel>p{margin:0;color:var(--muted);font-size:.9rem}
 .ecg-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:13px}
@@ -123,15 +74,8 @@ h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0}
 .ecg-legend b{color:var(--ink)}
 .ecg-note{margin-top:10px!important;font-size:.78rem!important}
 /* quiz */
-.quiz{padding-block:24px 48px;max-width:640px;margin:0 auto}
-.qcard{background:var(--surface);border:1px solid var(--line);border-top:6px solid var(--c);border-radius:var(--r);padding:20px;margin-top:14px}
-.qcard h2{font-size:1.25rem;margin-top:8px}
-.progress{height:6px;background:var(--line);border-radius:999px;overflow:hidden;margin-top:10px}
-.progress i{display:block;height:100%;background:var(--accent);transition:width .3s}
 .qmeta{display:flex;justify-content:space-between;color:var(--muted);font-size:.88rem;margin-top:14px;font-variant-numeric:tabular-nums}
 .btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
-.btn.good{background:var(--ok-bg);color:var(--ok);border-color:var(--ok)}
-.btn.bad{background:var(--danger-bg);color:var(--danger);border-color:var(--danger)}
 .fgrid{display:grid;grid-template-columns:minmax(0,1fr) 130px;gap:16px;align-items:start}
 .map{margin:0;text-align:center}
 .map svg{width:100%;max-width:130px;height:auto;display:block;margin:0 auto}
@@ -140,33 +84,11 @@ h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0}
 .bd{fill:var(--body);stroke:var(--line);stroke-width:1.5}
 .skin-on .bd,.bd.leg-on{fill:color-mix(in srgb,var(--c) 22%,var(--body));stroke:var(--c)}
 .org{fill:var(--organ)}
-.org.on{fill:var(--c);stroke:var(--surface);stroke-width:1.5}
 .vs path{fill:none;stroke:var(--organ);stroke-width:2;stroke-linecap:round;opacity:.6}
 .vs.on path{stroke:var(--c);stroke-width:3;opacity:1}
 .vein path{stroke-width:0}.vein.on path{stroke-width:5}
 .pin circle{fill:var(--c);stroke:var(--surface);stroke-width:2}
-.mini{width:44px;height:88px;flex:none}
-.card .row{display:flex;gap:10px;align-items:flex-start}
-.card .row>div{min-width:0;display:flex;flex-direction:column;gap:6px}
 /* Accueil : un point de départ clair avant les fiches et les outils. */
-.home{padding-block:24px 48px}
-.home-hero{background:linear-gradient(135deg,var(--surface),color-mix(in srgb,var(--accent) 10%,var(--surface)));border:1px solid var(--line);border-radius:24px;padding:24px;box-shadow:var(--shadow)}
-.home-hero h1{font-size:clamp(1.9rem,6vw,3.1rem);line-height:1.04;margin-top:7px;max-width:13ch}
-.home-hero p{max-width:58ch;margin:12px 0 0;color:var(--muted)}
-.home-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:18px}
-.home-actions .btn{min-height:42px}
-.home-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}
-.quick-card{display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-height:150px;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px;cursor:pointer;color:var(--ink);font:inherit;box-shadow:0 1px 0 rgba(20,33,58,.02);transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
-.quick-card:hover,.quick-card:focus-visible{border-color:var(--accent);box-shadow:var(--shadow);transform:translateY(-2px)}
-.quick-card .qicon{font-size:1.5rem;line-height:1}
-.quick-card strong{font-family:var(--f-display);font-size:1.08rem}
-.quick-card span:last-child{color:var(--muted);font-size:.88rem;line-height:1.35}
-.home-section{margin-top:24px}
-.home-section h2{font-size:1.25rem}
-.home-section p{color:var(--muted);margin:5px 0 0}
-.home-cats{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.home-cats .chip{font-size:.84rem}
-@media (max-width:460px){.home-grid{grid-template-columns:1fr}.home-hero{padding:20px}.home-actions{display:grid;grid-template-columns:1fr 1fr}.home-actions .btn{padding-inline:10px}}
 /* impression PDF */
 .print-cover{display:flex;flex-direction:column;gap:12px;padding-top:70mm!important}
 .print-cover h1{font-size:44px;font-weight:800}
@@ -191,20 +113,14 @@ body.printing .note{display:none}
 body.printing a[href="#doses"]{display:none}
 body.printing .flow span.step{font-size:10.5px;padding:3px 8px}
 body.printing .map svg{max-width:70px}
-.subtabs{display:flex;gap:6px;flex-wrap:wrap;padding-top:16px}
-.subtabs .tab{text-decoration:none;display:inline-block}
-.subtabs .smur{border-style:dashed}
 .news2{padding-block:18px 48px;max-width:760px}
-.news2 .lead{margin:10px 0 14px;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:14px;padding:13px 15px;color:var(--muted)}
 .news2-grid{display:grid;gap:12px}
-.news2-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px}
 .news2-card h2{font-size:1rem;margin:0 0 8px;display:flex;justify-content:space-between;gap:10px;align-items:center}
 .news2-card h2 output{font:700 1.1rem var(--f-display);color:var(--accent)}
 .news2-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(110px,180px);gap:10px;align-items:center}
 .news2-row label{font-weight:700}
 .news2-row small{display:block;color:var(--muted);font-weight:400;font-size:.82rem}
 .news2-row input,.news2-row select{width:100%;font:inherit;padding:10px 11px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
-.news2-summary{margin-top:14px;background:var(--surface);border:2px solid var(--accent);border-radius:16px;padding:16px}
 .news2-total{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
 .news2-total strong{font:800 2.3rem var(--f-display);color:var(--accent)}
 .news2-level{font:800 1.1rem var(--f-display)}
@@ -213,13 +129,10 @@ body.printing .map svg{max-width:70px}
 .news2-note{font-size:.8rem;color:var(--muted);margin-top:14px}
 .privacy{padding-block:18px 48px;max-width:900px}
 .privacy-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:18px}
-.privacy-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px}
 .privacy-card h2{font-size:1.05rem;margin:0 0 7px}
 .privacy-card p{margin:0;color:var(--muted);font-size:.93rem;line-height:1.45}
-.privacy-card.safe{border-left:5px solid var(--ok)} .privacy-card.warn{border-left:5px solid var(--danger)} .privacy-card.info{border-left:5px solid var(--accent)}
 .privacy-list{margin:9px 0 0;padding-left:19px;color:var(--muted);font-size:.9rem}.privacy-list li{margin:4px 0}
 .privacy-banner{margin-top:16px;padding:14px 16px;border-radius:14px;background:var(--danger-bg);border:1px solid var(--danger);color:var(--danger);font-weight:700}
-@media (max-width:640px){.fgrid{grid-template-columns:minmax(0,1fr) 92px;gap:10px}.blocks{grid-template-columns:minmax(0,1fr)} nav.tabs{margin-left:0;width:100%;overflow-x:auto;padding-bottom:2px}.tab{white-space:nowrap}.hero{padding-top:22px}.grid{grid-template-columns:1fr;gap:12px}.card{padding:15px 14px}.results{margin-top:14px}.ecg-grid{grid-template-columns:1fr}}
 @media (max-width:460px){.news2-row{grid-template-columns:1fr}.news2-total{align-items:flex-start;flex-direction:column;gap:2px}.privacy-grid{grid-template-columns:1fr}}
 /* Schémas (algorithmes) */
 .flow-wrap{margin-top:14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px}
@@ -263,21 +176,140 @@ body.printing .map svg{max-width:70px}
 .smur-links .chip{font-size:.85rem}
 .smur-src{margin-top:14px;font-size:.82rem;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 .smur-warn{margin-top:12px;background:var(--danger-bg);border:1px solid var(--danger);color:var(--ink);border-radius:12px;padding:10px 12px;font-size:.88rem}
-.blk.smur-rel{background:var(--role-bg);border-color:var(--accent)}
-.blk.smur-rel h3{color:var(--accent)}
-.blk.smur-rel a{color:var(--accent);font-weight:700;text-decoration:none;display:block;padding:3px 0}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+
+/* ---------- Base ---------- */
+::selection{background:var(--pulse);color:#10241e}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.5;-webkit-tap-highlight-color:transparent;overflow-x:clip}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--topc,var(--field))}
+.wrap{max-width:1040px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+#app{padding-top:env(safe-area-inset-top,0px);padding-bottom:calc(84px + env(safe-area-inset-bottom,0px));min-height:100vh}
+.ic{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+button,a{touch-action:manipulation}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--pulse);outline-offset:2px}
+h1{font-weight:700;letter-spacing:-.015em}
+.btn{font:700 1rem/1.2 var(--f-body);border:0;background:var(--soft);color:var(--ink);padding:12px 18px;min-height:46px;border-radius:14px;cursor:pointer;transition:transform .15s cubic-bezier(.2,.8,.2,1),background .15s}
+.btn:active,.card:active,.hm-tool:active,.hm-spe:active{transform:scale(.97)}
+.btn[aria-pressed="true"],.btn.primary{background:var(--accent);color:var(--accent-ink)}
+.btn.good{background:var(--ok-bg);color:var(--ok)}.btn.bad{background:var(--danger-bg);color:var(--danger)}
+/* ---------- Navigation ---------- */
+header.top .wrap{padding:0}.logo{display:none}
+header nav.tabs{position:fixed;inset:auto 0 0;z-index:20;display:grid;grid-template-columns:repeat(5,1fr);background:var(--surface);padding:6px max(6px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-left,0px));box-shadow:0 -6px 24px rgba(10,40,33,.10)}
+header .tab{display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:none;color:var(--muted);font:700 .8rem/1.1 var(--f-body);padding:4px 0;min-height:52px;cursor:pointer}
+header .tab .ic{box-sizing:content-box;padding:4px 14px;border-radius:99px;transition:background .2s}
+header .tab[aria-pressed="true"]{color:var(--accent)}header .tab[aria-pressed="true"] .ic{background:var(--soft)}
+@media (min-width:800px){
+  header.top{position:sticky;top:0;z-index:20;background:var(--field)}header.top .wrap{display:flex;align-items:center;padding:10px 16px}
+  .logo{display:block;font:700 1.5rem var(--f-display);color:#fff;background:none;border:0;cursor:pointer;padding:0}
+  header nav.tabs{position:static;display:flex;gap:4px;margin-left:auto;background:none;box-shadow:none;padding:0}
+  header .tab{flex-direction:row;gap:8px;color:var(--field-mut);font-size:1rem;padding:0 14px;min-height:44px;border-radius:99px}
+  header .tab .ic{padding:0;width:20px;height:20px}header .tab[aria-pressed="true"]{background:#fff;color:#0c4a3f}header .tab[aria-pressed="true"] .ic{background:none}
+  #app{padding-bottom:40px}
+}
+.subtabs,.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding:14px 16px 4px}
+.subtabs::-webkit-scrollbar,.chips::-webkit-scrollbar{display:none}
+.subtabs .tab,.chip{flex:none;font:700 .95rem/1.2 var(--f-body);display:inline-flex;align-items:center;gap:7px;border:0;background:var(--surface);color:var(--ink);padding:0 16px;min-height:44px;border-radius:99px;cursor:pointer;text-decoration:none}
+.subtabs .tab[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.chip{color:var(--ct,var(--ink))}.chip .ic{width:18px;height:18px}
+.chip[aria-pressed="true"]{background:var(--c,var(--accent));color:#fff}.chip:not([style])[aria-pressed="true"]{color:var(--accent-ink)}
+@media (min-width:800px){.subtabs,.chips{flex-wrap:wrap}}
+/* ---------- Accueil ---------- */
+.hm-hero{position:relative;background:var(--field);color:var(--field-ink);margin-inline:-16px;padding:22px 20px 0;border-radius:0 0 32px 32px;overflow:hidden}
+.hm-brand{font:700 1.25rem var(--f-display);color:var(--field-mut)}
+.hm-hero h1{font-size:clamp(2.2rem,10vw,3.6rem);line-height:1.02;margin:14px 0 18px;max-width:11ch}
+.hm-search{position:relative;max-width:620px}.hm-search .ic{position:absolute;left:16px;top:50%;translate:0 -50%;color:#4c6159}
+.hm-search input{width:100%;font:400 1.05rem var(--f-body);height:56px;border:0;border-radius:18px;padding:0 16px 0 52px;background:#fff;color:#10241e;caret-color:#c2382b;-webkit-appearance:none}
+.hm-search input::placeholder{color:#4c6159}
+.hm-hero canvas,.hm-ecg canvas{display:block;width:calc(100% + 40px);height:150px;margin:-6px -20px 0}
+.hm h2{font-size:1.45rem;font-weight:700;line-height:1.15;margin:34px 0 14px}
+.hm-tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 8px}
+.hm-tool{border:0;background:none;color:var(--ink);font:700 .875rem/1.2 var(--f-body);display:flex;flex-direction:column;align-items:center;gap:8px;padding:0;cursor:pointer;transition:transform .15s}
+.hm-tool i{width:64px;height:64px;border-radius:22px;display:grid;place-items:center;background:var(--surface);color:var(--accent);box-shadow:0 4px 14px rgba(12,50,42,.07)}
+.hm-tool .ic{width:28px;height:28px}
+.hm-list{background:var(--surface);border-radius:var(--r);overflow:hidden}
+.hm-row{width:100%;display:flex;align-items:center;gap:14px;text-align:left;border:0;background:none;color:var(--ink);font:inherit;padding:14px 16px;min-height:68px;cursor:pointer;position:relative}
+.hm-row+.hm-row::before{content:"";position:absolute;top:0;left:68px;right:0;height:1px;background:var(--line)}
+.hm-row>.ic:first-child{color:var(--ct,var(--accent));width:36px;height:26px}.hm-row>.ic:last-child{margin-left:auto;color:var(--muted);width:20px}
+.hm-row>span{min-width:0}.hm-row b{display:block;font:600 1.12rem/1.25 var(--f-display)}.hm-row small{display:block;font-size:.92rem;color:var(--muted);line-height:1.35}
+.hm-row .dot{width:12px;height:12px;border-radius:50%;background:var(--ct);flex:none;margin:0 12px}
+.hm-ecg{width:100%;display:block;text-align:left;border:0;font:inherit;cursor:pointer;background:var(--field);color:#fff;border-radius:28px;overflow:hidden;padding:20px 20px 0;margin-top:34px}
+.hm-ecg b{display:block;font:700 1.6rem/1.1 var(--f-display)}.hm-ecg span{display:block;color:var(--field-mut);margin-top:6px;max-width:34ch}
+.hm-prog{padding:18px 16px 16px}.hm-prog p{margin:0 0 10px;font:600 1.12rem/1.3 var(--f-display)}
+.progress{height:10px;background:var(--soft);border-radius:99px;overflow:hidden}.progress i{display:block;height:100%;min-width:0;background:var(--accent);border-radius:99px;transition:width .3s}
+.hm-spes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.hm-spe{border:0;background:var(--c);color:#fff;border-radius:18px;min-height:82px;padding:12px 14px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;text-align:left;font:600 1.15rem/1.1 var(--f-display);cursor:pointer;transition:transform .15s}
+.hm-spe small{font:400 .92rem var(--f-body)}
+.hm-foot{display:flex;flex-wrap:wrap;gap:4px 22px;margin-top:30px}.hm-foot a{color:var(--muted);min-height:44px;display:inline-flex;align-items:center;gap:8px;text-underline-offset:3px}.hm-foot .ic{width:18px}
+@media (min-width:800px){.hm-brand{display:none}.hm-hero{margin-inline:calc(50% - 50vw);padding-inline:max(16px,calc(50vw - 504px))}.hm-hero h1{max-width:none}.hm-hero canvas{width:100vw;margin-inline:calc(-1 * max(16px,calc(50vw - 504px)))}.hm-tools{grid-template-columns:repeat(8,1fr)}.hm-cols{display:grid;grid-template-columns:1fr 1fr;gap:0 28px;align-items:start}.hm-spes{grid-template-columns:repeat(4,1fr)}}
+/* ---------- Listes ---------- */
+.hero{padding-block:24px 0}.hero h1,.news2 h1,.privacy h1,.quiz h1,.ei h1{font-size:clamp(2.1rem,8vw,2.9rem)!important;line-height:1.05}
+.hero p{color:var(--muted);max-width:60ch;margin:8px 0 0}
+.stats{display:flex;gap:18px;flex-wrap:wrap;margin-top:10px;color:var(--muted);font-variant-numeric:tabular-nums}.stats b{color:var(--ink)}
+.search{margin-top:16px;position:relative}.search input{width:100%;font:400 1.05rem var(--f-body);height:54px;border:0;border-radius:18px;padding:0 16px 0 48px;background:var(--surface);color:var(--ink);caret-color:var(--pulse);-webkit-appearance:none}
+.search input::placeholder{color:var(--muted)}
+.search svg{position:absolute;left:16px;top:50%;transform:translateY(-50%);width:20px;height:20px;stroke:var(--muted);fill:none}
+.results{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;color:var(--muted)}.results strong{color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:10px;padding-block:12px 32px}
+.card{background:var(--surface);border:0;border-radius:var(--r);padding:16px;cursor:pointer;display:flex;flex-direction:column;gap:5px;text-align:left;font:inherit;color:inherit;position:relative;overflow:hidden;transition:transform .15s cubic-bezier(.2,.8,.2,1),box-shadow .2s}
+@media (hover:hover){.card:hover{box-shadow:var(--shadow)}}
+.card h3{font-size:1.2rem;font-weight:600;line-height:1.2}.card p{margin:0;color:var(--muted);font-size:.95rem;line-height:1.4}
+.card .row{display:flex;gap:16px;align-items:stretch}.card .row>div{min-width:0;display:flex;flex-direction:column;gap:5px;padding-right:18px}
+.card .mini{width:74px;flex:none;margin:-16px 0 -16px -16px;padding:12px 14px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 14%,var(--surface))}.card .mini svg{width:100%;height:auto;max-height:96px}
+.card .marks{position:absolute;top:14px;right:14px;display:flex;gap:4px;font-size:.95rem}
+.tag{display:inline-block;font:700 .9rem/1.2 var(--f-body);color:var(--ct,var(--accent))}
+.empty{grid-column:1/-1;color:var(--muted);padding:34px 18px;text-align:center;background:var(--surface);border-radius:var(--r)}
+.smur-links .chip{flex:0 1 auto;padding-block:10px;line-height:1.25}
+.fbox,.flab{overflow-wrap:anywhere}
+.smur-card .has-flow{text-transform:none;letter-spacing:0;font-size:.9rem}.smur-card .pg{font-size:.85rem}
+/* ---------- Fiche ---------- */
+.fiche{padding-block:0 32px}
+.back{font:700 1rem var(--f-body);background:none;border:0;color:var(--accent);cursor:pointer;padding:0;min-height:48px;display:flex;align-items:center}
+.fiche>.back{position:absolute;z-index:2;color:#fff;margin-top:8px}
+.fhead{background:var(--c);color:#fff;margin-inline:-16px;padding:60px 20px 22px;border-radius:0 0 32px 32px;--body:rgba(255,255,255,.20);--organ:rgba(255,255,255,.42);--line:rgba(255,255,255,.35)}
+.fhead h2{font-size:clamp(1.9rem,8vw,3rem);line-height:1.05;margin-top:6px;font-weight:700;overflow-wrap:break-word;hyphens:auto;hyphenate-limit-chars:14 5 5}
+.fhead .tag,.fhead .sub,.fhead .map figcaption,.fhead .map figcaption b{color:#fff}.fhead .sub{margin-top:6px;font-size:1.05rem}
+.fhead .oneline{margin-top:16px;font-size:1.05rem}.oneline b{display:none}
+.fhead .btn{background:rgba(255,255,255,.18);color:#fff}.fhead .btn[aria-pressed="true"]{background:#fff;color:var(--c)}
+.fhead .chip{background:rgba(255,255,255,.18);color:#fff}
+.org.on{fill:var(--c);stroke:var(--surface);stroke-width:1.5}.fhead .org.on{fill:#fff;stroke:var(--c)}.fhead .vs.on path{stroke:#fff}.fhead .pin circle{fill:#fff;stroke:var(--c)}.fhead .skin-on .bd,.fhead .bd.leg-on{fill:rgba(255,255,255,.5);stroke:#fff}
+@media (min-width:800px){.fhead{border-radius:32px;margin:16px 0 0;padding:64px 32px 30px}.fiche>.back{margin:26px 0 0 32px}}
+.blocks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.blk{background:var(--surface);border-radius:var(--r);padding:18px;min-width:0}
+.blk h3{font-size:1.25rem;font-weight:700;margin-bottom:8px}.blk h3 .n{display:none}
+.blk ul{margin:0;padding-left:19px}.blk li{margin:5px 0}.blk li::marker{color:var(--ct,var(--accent))}.blk.wide{grid-column:1/-1}
+.flow{display:flex;flex-direction:column;align-items:flex-start;gap:4px}.flow span.step{background:color-mix(in srgb,var(--c) 12%,var(--surface));border-radius:12px;padding:9px 13px}
+.flow span.arr{color:var(--ct);font-weight:700;rotate:90deg;margin-left:18px;line-height:1.1}
+@media (min-width:640px){.flow{flex-direction:row;flex-wrap:wrap;align-items:center}.flow span.arr{rotate:0deg;margin:0 4px}}
+.blk.role{background:var(--accent);color:var(--accent-ink)}.blk.role li::marker{color:currentColor}
+.blk.alert{background:var(--danger-bg)}.blk.alert h3{color:var(--danger)}.blk.alert li::marker{color:var(--danger)}
+.blk.smur-rel{background:var(--soft)}.blk.smur-rel h3{color:inherit}.blk.smur-rel a{padding:9px 0}
+.qbox p{font-size:1.1rem}.answer{margin-top:12px;background:var(--ok-bg);color:var(--ink);border-radius:14px;padding:13px 15px}
+.ecg-panel{margin-top:14px;background:var(--surface);border-radius:var(--r);padding:18px}
+/* ---------- Quiz et exercices ---------- */
+.quiz{padding-block:16px 40px;max-width:640px;margin:0 auto}
+.qcard{background:var(--c);color:#fff;border-radius:28px;padding:22px 20px;margin-top:14px}.qcard h2{font-size:1.5rem;font-weight:600;line-height:1.25;margin-top:10px}.qcard .tag{color:#fff}
+.qcard .btn:not(.good,.bad){background:rgba(255,255,255,.2);color:#fff}.qcard .btn.primary{background:#fff;color:var(--c)}.qcard .news2-row small{color:#fff}
+.quiz .qcard[style*="--accent"]{background:var(--field)}.quiz .qcard[style*="--accent"] .btn.primary{color:#0c4a3f}
+/* ---------- Outils et pages ---------- */
+.news2 .lead{margin:10px 0 16px;color:var(--muted)}
+.news2-card,.privacy-card,.flow-wrap{background:var(--surface);border:0;border-radius:var(--r);padding:18px}
+.news2-row{padding-block:4px}.news2-row input,.news2-row select{min-height:48px;font-size:1.05rem;border-radius:14px;background:var(--paper)}
+.news2-summary{margin-top:14px;background:var(--soft);border-radius:var(--r);padding:18px}
+.privacy-card.warn{background:var(--danger-bg)}.privacy-banner,.smur-warn,.smur-src{border:0!important}
+.flow-wrap>h3,.fcol>.flab,.map figcaption b{color:var(--ct)}.fcol>.flab{text-transform:none;letter-spacing:0;font-size:.95rem}
+.note,.news2-note{font-size:.88rem}
+@media (max-width:640px){.fgrid{grid-template-columns:minmax(0,1fr) 84px;gap:14px}.fhead h2{font-size:1.85rem}.blocks{grid-template-columns:minmax(0,1fr)}.ecg-grid{grid-template-columns:1fr}}
 </style>
 
 <header class="top"><div class="wrap">
-  <button class="logo" id="home" aria-label="Accueil Soignote">Soi<span>gnote</span></button>
+  <button class="logo" id="home" aria-label="Accueil Soignote">Soignote</button>
   <nav class="tabs" aria-label="Sections">
-    <button class="tab" data-view="home" aria-pressed="false">Accueil</button>
-    <button class="tab" data-view="list" aria-pressed="true">Fiches</button>
-    <button class="tab" data-view="smur" aria-pressed="false">SMUR</button>
-    <button class="tab" data-view="fav" aria-pressed="false">Favoris</button>
-    <button class="tab" data-view="quiz" aria-pressed="false">Quiz</button>
-    <button class="tab" data-view="doses" aria-pressed="false">Doses</button>
+    <button class="tab" data-view="home" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /> <path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg><span>Accueil</span></button>
+    <button class="tab" data-view="list" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v16" /> <path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z" /></svg><span>Fiches</span></button>
+    <button class="tab" data-view="smur" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18v-6a5 5 0 1 1 10 0v6" /> <path d="M5 21a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-1a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2z" /> <path d="M21 12h1" /> <path d="M18.5 4.5 18 5" /> <path d="M2 12h1" /> <path d="M12 2v1" /> <path d="m4.929 4.929.707.707" /> <path d="M12 12v6" /></svg><span>SMUR</span></button>
+    <button class="tab" data-view="doses" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="16" height="20" x="4" y="2" rx="2" /> <line x1="8" x2="16" y1="6" y2="6" /> <line x1="16" x2="16" y1="14" y2="18" /> <path d="M16 10h.01" /> <path d="M12 10h.01" /> <path d="M8 10h.01" /> <path d="M12 14h.01" /> <path d="M8 14h.01" /> <path d="M12 18h.01" /> <path d="M8 18h.01" /></svg><span>Outils</span></button>
+    <button class="tab" data-view="train" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z" /> <path d="M22 10v6" /> <path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5" /></svg><span>Exercices</span></button>
   </nav>
 </div></header>
 <main id="app" class="wrap"></main>
@@ -287,6 +319,8 @@ body.printing .map svg{max-width:70px}
 <script src="smur-flows.js"></script>
 <script src="gds.js"></script>
 <script src="resp.js"></script>
+<script src="ecg-ions.js"></script>
+<script src="train.js"></script>
 <script>
 const CATS={
   cardio:{n:"Cardio",c:"--c-cardio"},pneumo:{n:"Pneumo",c:"--c-pneumo"},neuro:{n:"Neuro",c:"--c-neuro"},
@@ -1891,50 +1925,93 @@ const SEARCH_INDEX=new Map(F.map(f=>[f.id,searchText(f)]));
   });
 })();
 
-function setTabs(v){document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.view===v)))}
+function setTabs(v){v={fav:"list",quiz:"train",privacy:"home"}[v]||v;document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.view===v)))}
 
+/* Icônes Lucide (licence ISC) */
+const ICONS={home:'<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /> <path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />',
+book:'<path d="M12 5v16" /> <path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z" />',
+siren:'<path d="M7 18v-6a5 5 0 1 1 10 0v6" /> <path d="M5 21a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-1a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2z" /> <path d="M21 12h1" /> <path d="M18.5 4.5 18 5" /> <path d="M2 12h1" /> <path d="M12 2v1" /> <path d="m4.929 4.929.707.707" /> <path d="M12 12v6" />',
+calc:'<rect width="16" height="20" x="4" y="2" rx="2" /> <line x1="8" x2="16" y1="6" y2="6" /> <line x1="16" x2="16" y1="14" y2="18" /> <path d="M16 10h.01" /> <path d="M12 10h.01" /> <path d="M8 10h.01" /> <path d="M12 14h.01" /> <path d="M8 14h.01" /> <path d="M12 18h.01" /> <path d="M8 18h.01" />',
+train:'<path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z" /> <path d="M22 10v6" /> <path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5" />',
+syringe:'<path d="m18 2 4 4" /> <path d="m17 7 3-3" /> <path d="M19 9 8.7 19.3c-1 1-2.5 1-3.4 0l-.6-.6c-1-1-1-2.5 0-3.4L15 5" /> <path d="m9 11 4 4" /> <path d="m5 19-3 3" /> <path d="m14 4 6 6" />',
+drops:'<path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05" /> <path d="M12.56 6.6A11 11 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97" />',
+news:'<path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2" />',
+kidney:'<path d="M10 20a1 1 0 0 0 .553.895l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .517-1.341L21.74 4.67A1 1 0 0 0 21 3H3a1 1 0 0 0-.742 1.67l7.225 7.989A2 2 0 0 1 10 14z" />',
+ruler:'<path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z" /> <path d="m14.5 12.5 2-2" /> <path d="m11.5 9.5 2-2" /> <path d="m8.5 6.5 2-2" /> <path d="m17.5 15.5 2-2" />',
+wind:'<path d="M12.8 19.6A2 2 0 1 0 14 16H2" /> <path d="M17.5 8a2.5 2.5 0 1 1 2 4H2" /> <path d="M9.8 4.4A2 2 0 1 1 11 8H2" />',
+brain:'<path d="M12 18V5" /> <path d="M15 13a4.17 4.17 0 0 1-3-4 4.17 4.17 0 0 1-3 4" /> <path d="M17.707 6.294A3 3 0 1 0 12 5a3 3 0 1 0-5.707 1.294" /> <path d="M17.996 5.125a4 4 0 0 1 2.526 5.77" /> <path d="M18 18a4 4 0 0 0 2-7.465" /> <path d="M19.967 17.482a4 4 0 1 1-7.967.517 4 4 0 1 1-7.967-.517" /> <path d="M6 18a4 4 0 0 1-2-7.465" /> <path d="M6.004 5.125a4 4 0 0 0-2.526 5.77" />',
+pill:'<path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7" /> <path d="m8.5 8.5 7 7" />',
+flow:'<rect width="8" height="8" x="3" y="3" rx="2" /> <path d="M7 11v4a2 2 0 0 0 2 2h4" /> <rect width="8" height="8" x="13" y="13" rx="2" />',
+clip:'<rect width="8" height="4" x="8" y="2" rx="1" ry="1" /> <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /> <path d="M12 11h4" /> <path d="M12 16h4" /> <path d="M8 11h.01" /> <path d="M8 16h.01" />',
+star:'<path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z" />',
+search:'<path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" />',
+right:'<path d="m9 18 6-6-6-6" />',
+shield:'<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /> <path d="m9 12 2 2 4-4" />',
+lex:'<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20" /> <path d="m8 13 4-7 4 7" /> <path d="M9.1 11h5.7" />',
+quiz:'<circle cx="12" cy="12" r="10" /> <path d="M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5" /> <path d="M12 17h.01" />'};
+const ico=k=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg>`;
+/* ===== Accueil : chercher, ouvrir un outil, réviser ===== */
+const TOOLS=[["dilutions","Dilutions","syringe","calc","calcul volume perfusion débit seringue électrique oxygène"],["gas","Gaz du sang","drops","gds","ph paco2 acidose alcalose"],["news2","NEWS2","news","news2","score gravité constantes"],["resp","Respirateur","wind","","ventilation vni pep"],["edm","État de mal","brain","edm","keppra dépakine gardénal pentothal épilepsie"],["clearance","Clairance","kidney","clearance","créatinine cockcroft rein"],["renal-dose","Dose rénale","pill","renal-dose","posologie insuffisance rénale"],["bmi","IMC","ruler","bmi","surface corporelle poids taille"]];
+const PAGES=[["ecg-ions","ECG et ions","news","tracé potassium calcium magnésium kaliémie torsade"],["lexique","Lexique des abréviations","lex","sigles"],["quiz","Quiz de révision","quiz","questions partiel"],["train","Exercices de calcul","train","entraînement doses gouttes"]];
+function openHome(t){
+  const tool=TOOLS.find(x=>x[0]===t);
+  if(tool&&tool[3]){dosesSub=tool[3];go("doses");return}
+  if(["resp","ecg-ions","lexique"].includes(t)){location.hash=t;return}
+  if(t==="schemas"||t==="med"||t==="proto"){smurState={ch:t==="schemas"?"flow":t==="med"?"med":null,q:""};go("smur");return}
+  go(t);
+}
+const hmRow=(attr,icon,t,sub,c="")=>`<button class="hm-row" ${attr} ${c?`style="--c:${c}"`:""}>${icon}<span><b>${esc(t)}</b>${sub?`<small>${esc(sub)}</small>`:""}</span>${ico("right")}</button>`;
+function homeResults(q){
+  const f=searchIn(F,q,x=>SEARCH_INDEX.get(x.id)),p=searchIn(SMUR,q,x=>SMUR_TXT.get(x.id));
+  const nq=norm(q.trim()),tl=[...TOOLS.map(x=>[x[0],x[1],x[2],x[4]]),...PAGES].filter(x=>norm(x[1]+" "+x[3]).includes(nq));
+  const top=l=>[...l].sort((a,b)=>norm(b.t).includes(nq)-norm(a.t).includes(nq)); // titres correspondants d'abord
+  const fl=f.partial?[]:top(f.list),pl=p.partial?[]:top(p.list),dot='<i class="dot"></i>';
+  const block=(t,rows,more)=>rows.length?`<h2>${t}</h2><div class="hm-list">${rows.join("")}</div>${more||""}`:"";
+  if(!tl.length&&!fl.length&&!pl.length)return `<div class="empty" style="margin-top:20px">Rien pour « ${esc(q.trim())} ». Essaie un seul mot, ou le nom d'un médicament.</div>`;
+  const more=(n,v)=>n>6?`<button class="btn" style="margin-top:10px" data-more="${v}">Voir les ${n} résultats</button>`:"";
+  return block("Outils",tl.map(x=>hmRow(`data-home="${x[0]}"`,ico(x[2]),x[1],"")))
+    +block("Fiches",fl.slice(0,6).map(x=>hmRow(`data-fiche="${x.id}"`,dot,x.t,CATS[x.cat].n,col(x.cat))),more(fl.length,"list"))
+    +block("SMUR",pl.slice(0,6).map(x=>hmRow(`data-proto="${x.id}"`,dot,x.t,SMUR_CH[x.ch].n,smurCol(x.ch))),more(pl.length,"smur"));
+}
+let homeIntro=true;
 function renderHome(){
-  const cats=Object.keys(CATS).filter(c=>F.some(f=>f.cat===c));
-  app.innerHTML=`<section class="home">
-    <div class="home-hero">
-      <div class="eyebrow">Révisions IFSI · Soignote</div>
-      <h1>Réviser sans se perdre.</h1>
-      <p>Toutes vos fiches, vos outils de calcul et votre entraînement au même endroit. Choisissez votre objectif, puis revenez toujours à l’accueil en un geste.</p>
-      <div class="home-actions"><button class="btn primary" data-home="list">Voir les fiches</button><button class="btn" data-home="doses">Outils et doses</button></div>
-    </div>
-    <div class="home-grid" aria-label="Accès rapides">
-      <button class="quick-card" data-home="schemas" style="border-color:var(--accent)"><span class="qicon">⇣</span><strong>Schémas · ${Object.keys(SMUR_FLOWS).length}</strong><span>Algorithmes d’urgence : arrêt cardiaque, ISR, SCA, sepsis, anaphylaxie, réa du nouveau-né…</span></button>
-      <button class="quick-card" data-home="smur"><span class="qicon">✚</span><strong>Guide SMUR v2</strong><span>${SMUR.length} protocoles et médicaments d’urgence, classés par thème.</span></button>
-      <button class="quick-card" data-home="list"><span class="qicon">▦</span><strong>${F.length} fiches</strong><span>Pathologies classées par spécialité, avec recherche et favoris.</span></button>
-      <button class="quick-card" data-home="dilutions"><span class="qicon">⌁</span><strong>Dilutions & calculs</strong><span>Volume à prélever, dilution finale, perfusions, SAP et oxygène.</span></button>
-      <button class="quick-card" data-home="gas"><span class="qicon">◌</span><strong>Gaz du sang</strong><span>Lecteur : acidose ou alcalose, respiratoire ou métabolique, compensation, trou anionique, acidocétose.</span></button>
-      <button class="quick-card" data-home="news2"><span class="qicon">⚕</span><strong>Score NEWS2</strong><span>Évaluez automatiquement le risque de gravité à partir des constantes.</span></button>
-      <button class="quick-card" data-home="clearance"><span class="qicon">↘</span><strong>Clairance rénale</strong><span>Estimez la clairance de la créatinine avec Cockcroft–Gault.</span></button>
-      <button class="quick-card" data-home="bmi"><span class="qicon">▥</span><strong>IMC & surface corporelle</strong><span>Calculez l’indice de masse corporelle et la surface corporelle.</span></button>
-      <button class="quick-card" data-home="renal-dose"><span class="qicon">⇩</span><strong>Posologie rénale</strong><span>Appliquez les coefficients d’un protocole validé à une dose prescrite.</span></button>
-      <button class="quick-card" data-home="privacy"><span class="qicon">▣</span><strong>Confidentialité & sécurité</strong><span>Règles d’usage, données locales et précautions pour les données de santé.</span></button>
-      <button class="quick-card" data-home="resp" style="border-color:var(--accent)"><span class="qicon">🫁</span><strong>Respirateur</strong><span>Modes, paramètres, réglages SMUR, et réglage guidé par photo du gaz du sang.</span></button>
-      <button class="quick-card" data-home="lexique"><span class="qicon">Aa</span><strong>Lexique des abréviations</strong><span>HNF, P2Y12, IVSE, PAM… Touche une abréviation soulignée pour la comprendre.</span></button>
-      <button class="quick-card" data-home="quiz"><span class="qicon">?</span><strong>Quiz de révision</strong><span>Des questions tirées de vos fiches, en priorité celles à revoir.</span></button>
-      <button class="quick-card" data-home="fav"><span class="qicon">★</span><strong>${store.fav.length} favoris</strong><span>Retrouvez les fiches que vous voulez garder sous la main.</span></button>
-    </div>
-    <section class="home-section"><h2>Par spécialité</h2><p>Accédez directement au thème que vous révisez.</p><div class="home-cats">${cats.map(c=>`<button class="chip" style="--c:${col(c)}" data-cat-home="${c}">${CATS[c].n} · ${F.filter(f=>f.cat===c).length}</button>`).join("")}</div></section>
-  </section>`;
-  app.querySelectorAll("[data-home]").forEach(b=>b.onclick=()=>{
-    const target=b.dataset.home;
-    if(target==="gas"){dosesSub="gds";go("doses");return}
-    if(target==="schemas"){smurState={ch:"flow",q:""};go("smur");return}
-    if(target==="dilutions"){dosesSub="calc";go("doses");return}
-    if(target==="news2"){dosesSub="news2";go("doses");return}
-    if(target==="clearance"){dosesSub="clearance";go("doses");return}
-    if(target==="bmi"){dosesSub="bmi";go("doses");return}
-    if(target==="renal-dose"){dosesSub="renal-dose";go("doses");return}
-    if(target==="privacy"){go("privacy");return}
-    if(target==="lexique"){location.hash="lexique";return}
-    if(target==="resp"){location.hash="resp";return}
-    go(target);
-  });
-  app.querySelectorAll("[data-cat-home]").forEach(b=>b.onclick=()=>{state.cat=b.dataset.catHome;go("list")});
+  const cats=Object.keys(CATS).filter(c=>F.some(f=>f.cat===c)),done=store.done.length;
+  let last=null;try{last=F.find(f=>f.id===localStorage.getItem("soignote-last"))}catch(e){}
+  app.innerHTML=`<section class="hm">
+    <div class="hm-hero"><div class="hm-brand">Soignote</div><h1>Que cherches-tu ?</h1>
+      <div class="hm-search">${ico("search")}<input id="hq" type="search" placeholder="Patho, médicament, outil…" aria-label="Chercher dans tout Soignote" autocomplete="off"></div>
+      <canvas data-strip="normal" aria-hidden="true"></canvas></div>
+    <div id="hres" aria-live="polite"></div>
+    <div id="hbody">
+      <h2>Outils</h2>
+      <div class="hm-tools">${TOOLS.map(t=>`<button class="hm-tool" data-home="${t[0]}"><i>${ico(t[2])}</i>${t[1]}</button>`).join("")}</div>
+      <button class="hm-ecg" data-home="ecg-ions"><b>ECG et ions</b><span>Reconnais une dyskaliémie, une dyscalcémie ou une torsade sur le tracé.</span><canvas data-strip="hypomg" aria-hidden="true"></canvas></button>
+      <div class="hm-cols"><div><h2>Urgences et SMUR</h2><div class="hm-list">
+        ${hmRow('data-home="schemas"',ico("flow"),"Schémas",`${Object.keys(SMUR_FLOWS).length} algorithmes de prise en charge`)}
+        ${hmRow('data-home="proto"',ico("clip"),"Protocoles",`${SMUR.filter(p=>p.ch!=="med").length} conduites à tenir, par thème`)}
+        ${hmRow('data-home="med"',ico("syringe"),"Médicaments",`${SMUR.filter(p=>p.ch==="med").length} médicaments d'urgence`)}</div></div>
+      <div><h2>Réviser</h2><div class="hm-list"><div class="hm-prog"><p>${done?`${done} fiche${done>1?"s":""} révisée${done>1?"s":""} sur ${F.length}`:`${F.length} fiches à réviser`}</p><div class="progress"><i style="width:${done/F.length*100}%"></i></div></div>
+        ${last?hmRow(`data-fiche="${last.id}"`,ico("book"),"Reprendre",last.t):""}
+        ${hmRow('data-home="quiz"',ico("quiz"),"Quiz","10 questions, les fiches à revoir d'abord")}
+        ${hmRow('data-home="train"',ico("calc"),"Exercices de calcul","Cas fictifs, corrigés pas à pas")}
+        ${hmRow('data-home="fav"',ico("star"),"Favoris",store.fav.length?`${store.fav.length} fiche${store.fav.length>1?"s":""}`:"Touche l'étoile d'une fiche pour la garder ici")}</div></div></div>
+      <h2>Spécialités</h2>
+      <div class="hm-spes">${cats.map(c=>{const n=F.filter(f=>f.cat===c).length;return `<button class="hm-spe" style="--c:${col(c)}" data-cat-home="${c}">${CATS[c].n}<small>${n} fiche${n>1?"s":""}</small></button>`}).join("")}</div>
+      <div class="hm-foot"><a href="#lexique">${ico("lex")}Lexique des abréviations</a><a href="#" id="hpriv">${ico("shield")}Confidentialité et sécurité</a></div>
+    </div></section>`;
+  const inp=document.getElementById("hq"),res=document.getElementById("hres"),body=document.getElementById("hbody");
+  const bind=root=>{
+    root.querySelectorAll("[data-home]").forEach(b=>b.onclick=()=>openHome(b.dataset.home));
+    root.querySelectorAll("[data-fiche]").forEach(b=>b.onclick=()=>openFiche(b.dataset.fiche,"home"));
+    root.querySelectorAll("[data-proto]").forEach(b=>b.onclick=()=>{location.hash=b.dataset.proto});
+    root.querySelectorAll("[data-more]").forEach(b=>b.onclick=()=>{if(b.dataset.more==="list"){state.cat=null;state.q=inp.value}else smurState={ch:null,q:inp.value};go(b.dataset.more)});
+  };
+  const upd=()=>{const q=inp.value.trim();body.hidden=q.length>1;res.innerHTML=q.length>1?homeResults(q):"";bind(res)};
+  inp.oninput=upd;inp.onkeydown=e=>{if(e.key==="Enter")inp.blur()};
+  bind(body);
+  document.getElementById("hpriv").onclick=e=>{e.preventDefault();go("privacy")};
+  app.querySelectorAll("[data-cat-home]").forEach(b=>b.onclick=()=>{state.cat=b.dataset.catHome;state.q="";go("list")});
+  mountEcgStrips(app);
 }
 
 function cardHTML(f){
@@ -1949,13 +2026,12 @@ function renderList(onlyFav){
   const usedCats=[...new Set(F.map(f=>f.cat))];
   app.innerHTML=`
   <section class="hero">
-    <div class="eyebrow">Révisions IFSI · étudiants en soins infirmiers</div>
-    <h1>${onlyFav?"Tes fiches <mark>favorites</mark>":"Une patho, une page, <mark>l'essentiel</mark>."}</h1>
+    <h1>${onlyFav?"Tes favoris":"Fiches"}</h1>
     <p>Mécanisme en 4 étapes, signes, examens, traitement et surtout le rôle infirmier. Une question type partiel à la fin de chaque fiche.</p>
     <div class="stats"><span><b>${F.length}</b> fiches</span><span><b>${store.done.length}</b> révisées</span><span><b>${store.fav.length}</b> favorites</span></div>
     <div class="search"><svg viewBox="0 0 24 24" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
       <input id="q" type="search" placeholder="Rechercher : AVC, insuline, dyspnée…" value="${esc(state.q)}" aria-label="Rechercher une fiche"></div>
-    <div class="chips"><button class="chip" data-cat="" aria-pressed="${!state.cat}">Toutes</button>
+    <div class="chips"><button class="chip" data-cat="" aria-pressed="${!state.cat}">Toutes</button><button class="chip star" id="favchip" aria-pressed="${!!onlyFav}">${ico("star")}Favoris · ${store.fav.length}</button>
       ${usedCats.map(c=>`<button class="chip" style="--c:${col(c)}" data-cat="${c}" aria-pressed="${state.cat===c}">${CATS[c].n}</button>`).join("")}</div>
   </section>
   <div id="listres"></div>`;
@@ -1964,7 +2040,8 @@ function renderList(onlyFav){
   inp.addEventListener("input",()=>{clearTimeout(tm);tm=setTimeout(upd,120)});
   inp.addEventListener("compositionend",upd);inp.addEventListener("search",upd);
   inp.addEventListener("keydown",e=>{if(e.key==="Enter"){upd();inp.blur()}});
-  app.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{state.cat=b.dataset.cat||null;app.querySelectorAll(".chips .chip").forEach(c=>c.setAttribute("aria-pressed",String((c.dataset.cat||null)===state.cat)));updateList(onlyFav)});
+  document.getElementById("favchip").onclick=()=>go(onlyFav?"list":"fav");
+  app.querySelectorAll(".chip[data-cat]").forEach(b=>b.onclick=()=>{state.cat=b.dataset.cat||null;app.querySelectorAll(".chips .chip[data-cat]").forEach(c=>c.setAttribute("aria-pressed",String((c.dataset.cat||null)===state.cat)));updateList(onlyFav)});
   updateList(onlyFav);
 }
 function updateList(onlyFav){
@@ -2007,6 +2084,7 @@ function renderFiche(id){
   const f=F.find(x=>x.id===id); if(!f){location.hash="";return go("list")}
   const fav=store.fav.includes(id),done=store.done.includes(id);
   app.innerHTML=ficheHTML(f,fav,done);
+  try{localStorage.setItem("soignote-last",id)}catch(e){}
   document.getElementById("back").onclick=()=>{location.hash="";go(state.returnView||"list")};
   document.getElementById("fav").onclick=()=>{toggle("fav",id);renderFiche(id)};
   document.getElementById("done").onclick=()=>{toggle("done",id);renderFiche(id)};
@@ -2046,8 +2124,7 @@ window.__printAll=function(){
   const order=Object.keys(CATS).filter(c=>F.some(f=>f.cat===c));
   const sorted=order.flatMap(c=>F.filter(f=>f.cat===c));
   const toc=order.map(c=>`<div><b style="color:${col(c)}">${CATS[c].n}</b>${F.filter(f=>f.cat===c).map(f=>esc(f.t)).join("<br>")}</div>`).join("");
-  app.innerHTML=`<section class="print-cover fiche"><div class="eyebrow">Révisions IFSI · étudiants en soins infirmiers</div>
-    <h1>Soi<span style="color:var(--accent)">gnote</span></h1><p style="font-size:16px;max-width:60ch">${F.length} fiches : une patho, une page. Mécanisme, signes, examens, traitement, rôle infirmier, signes d'alerte et question de partiel corrigée.</p>
+  app.innerHTML=`<section class="print-cover fiche">    <h1>Soi<span style="color:var(--accent)">gnote</span></h1><p style="font-size:16px;max-width:60ch">${F.length} fiches : une patho, une page. Mécanisme, signes, examens, traitement, rôle infirmier, signes d'alerte et question de partiel corrigée.</p>
     <p class="muted" style="font-size:10px;color:var(--muted)">Support de révision synthétique : il ne remplace ni les cours, ni les protocoles de service, ni la prescription médicale.</p></section>
     <section class="fiche"><h2 style="font-size:22px">Sommaire</h2><div class="toc">${toc}</div></section>`
     + sorted.map(f=>ficheHTML(f,false,false)).join("");
@@ -2065,14 +2142,13 @@ function renderQuiz(){
   if(!quiz)startQuiz();
   const {deck,i,ok}=quiz;
   if(i>=deck.length){
-    app.innerHTML=`<section class="quiz"><div class="eyebrow">Quiz terminé</div><h1 style="font-size:2rem;margin-top:6px">${ok} / ${deck.length} réponses sues</h1>
+    app.innerHTML=`<section class="quiz"><h1 style="font-size:2rem;margin-top:6px">${ok} / ${deck.length} réponses sues</h1>
       <p style="color:var(--muted)">Les fiches réussies sont marquées « révisées ». Reprends celles qui t'ont posé problème.</p>
       <div class="btnrow"><button class="btn primary" id="again">Recommencer</button></div></section>`;
     document.getElementById("again").onclick=()=>{startQuiz();renderQuiz()};return;
   }
   const f=F.find(x=>x.id===deck[i]);
   app.innerHTML=`<section class="quiz">
-    <div class="eyebrow">Questions de partiel</div>
     <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="${deck.length}" aria-valuenow="${i}" aria-label="Progression du quiz"><i style="width:${i/deck.length*100}%"></i></div>
     <div class="qmeta"><span>Question ${i+1} / ${deck.length}</span><span>${ok} bonne${ok>1?"s":""} réponse${ok>1?"s":""}</span></div>
     <div class="qcard" style="--c:${col(f.cat)}"><span class="tag">${CATS[f.cat].n} · ${esc(f.t)}</span>
@@ -2332,7 +2408,7 @@ buildTabs();buildStatic();render();
 }
 
 /* ===== Calculs infirmiers (issus de « Dilutions injectables »), isolés dans un Shadow DOM ===== */
-const CI_CSS=" .dzroot {\n  --bg: #f2f5f4; --surface: #ffffff; --raised: #f8faf9; --ink: #10201c; --muted: #5b6c68; --line: #d9e2df;\n  --accent: #0b6b5c; --accent-ink: #ffffff; --accent-soft: #e0f0eb; --accent-text: #0a5c4f;\n  --warn-bg: #fff3d4; --warn: #774f00; --danger: #b42318; --danger-soft: #fde8e6; --ok-soft: #dcf2ea; --ok: #0d6a4f;\n  --mark: rgba(255, 190, 0, .24); --shadow: 0 1px 2px rgba(16, 32, 28, .06), 0 4px 14px rgba(16, 32, 28, .05);\n  --f-body: \"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif;\n  --f-head: \"IBM Plex Sans Condensed\", \"Arial Narrow\", system-ui, sans-serif;\n  --f-num: \"IBM Plex Mono\", ui-monospace, Menlo, Consolas, monospace;\n  --nav-h: 64px;\n}\n@media (prefers-color-scheme: dark) {\n  .dzroot:not([data-theme=\"light\"]) {\n    --bg: #0c1412; --surface: #141f1c; --raised: #1a2724; --ink: #e5eeeb; --muted: #95a8a3; --line: #263531;\n    --accent: #38c6a4; --accent-ink: #062019; --accent-soft: #123a31; --accent-text: #62d9bb;\n    --warn-bg: #3a2d0e; --warn: #ffd57a; --danger: #ff7a6b; --danger-soft: #3d1a17; --ok-soft: #123a2e; --ok: #6fdcb6;\n    --mark: rgba(255, 190, 0, .28); --shadow: 0 1px 2px rgba(0, 0, 0, .3); color-scheme: dark;\n  }\n}\n.dzroot[data-theme=\"dark\"] {\n  --bg: #0c1412; --surface: #141f1c; --raised: #1a2724; --ink: #e5eeeb; --muted: #95a8a3; --line: #263531;\n  --accent: #38c6a4; --accent-ink: #062019; --accent-soft: #123a31; --accent-text: #62d9bb;\n  --warn-bg: #3a2d0e; --warn: #ffd57a; --danger: #ff7a6b; --danger-soft: #3d1a17; --ok-soft: #123a2e; --ok: #6fdcb6;\n  --mark: rgba(255, 190, 0, .28); --shadow: 0 1px 2px rgba(0, 0, 0, .3); color-scheme: dark;\n}\n* { box-sizing: border-box; }\n[hidden]{display:none!important}\n.dzroot { --f-body: \"Atkinson Hyperlegible\", system-ui, sans-serif; --f-head: \"Bricolage Grotesque\", system-ui, sans-serif; background: var(--bg); color: var(--ink); font: 16px/1.45 var(--f-body); padding-block: 16px 40px; }\n.dzroot h1 { margin: 0 0 4px; font: 800 1.5rem/1.2 var(--f-head); }\nbutton, input, select { font: inherit; color: inherit; }\n:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }\n.lead { display: flex; gap: 10px; align-items: flex-start; background: var(--raised); border: 1px solid var(--line); border-radius: 12px;\n  padding: 10px 12px; font-size: 13px; color: var(--muted); margin: 0 0 14px; }\n.lead svg { flex: none; width: 18px; height: 18px; color: var(--accent); margin-top: 1px; }\ninput, select { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 11px 12px; min-width: 0; }\ninput:focus, select:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px var(--accent-soft); }\n.filled { border-color: var(--accent) !important; background: var(--accent-soft) !important; }\n.calcs { display: grid; gap: 12px; }\n@media (min-width: 760px) { .calcs { grid-template-columns: 1fr 1fr; } }\nsection.calc { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 14px; min-width: 0; }\nsection.calc h2 { margin: 0 0 2px; font: 700 17px/1.25 var(--f-head); display: flex; align-items: center; gap: 8px; }\nsection.calc h2 svg { width: 20px; height: 20px; color: var(--accent); flex: none; }\nsection.calc p.help { margin: 0 0 12px; color: var(--muted); font-size: 13px; }\n.row { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; flex-wrap: wrap; }\n.row label { flex: 1 0 100%; font-size: 13px; font-weight: 500; color: var(--muted); }\n.row input { flex: 1 1 80px; font-family: var(--f-num); }\n.row select { flex: 0 1 auto; }\n.row span.u { color: var(--muted); font-size: 14px; }\n.res { margin-top: 10px; padding: 12px 14px; border-radius: 12px; background: var(--accent-soft); min-height: 52px; }\n.res strong { display: block; font: 600 24px/1.2 var(--f-num); color: var(--accent-text); }\n.res small { display: block; color: var(--ink); opacity: .8; margin-top: 4px; font-size: 13px; }\n.res.err { background: var(--warn-bg); }\n.res.err strong { font: 600 15px var(--f-body); color: var(--warn); }\n.res:empty::before { content: \"Le résultat s'affiche ici.\"; color: var(--muted); font-size: 13px; }";
+const CI_CSS=" .dzroot {\n  --bg: #f2f5f4; --surface: #ffffff; --raised: #f8faf9; --ink: #10201c; --muted: #5b6c68; --line: #d9e2df;\n  --accent: #0b6b5c; --accent-ink: #ffffff; --accent-soft: #e0f0eb; --accent-text: #0a5c4f;\n  --warn-bg: #fff3d4; --warn: #774f00; --danger: #b42318; --danger-soft: #fde8e6; --ok-soft: #dcf2ea; --ok: #0d6a4f;\n  --mark: rgba(255, 190, 0, .24); --shadow: 0 1px 2px rgba(16, 32, 28, .06), 0 4px 14px rgba(16, 32, 28, .05);\n  --f-body: \"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif;\n  --f-head: \"IBM Plex Sans Condensed\", \"Arial Narrow\", system-ui, sans-serif;\n  --f-num: \"IBM Plex Mono\", ui-monospace, Menlo, Consolas, monospace;\n  --nav-h: 64px;\n}\n@media (prefers-color-scheme: dark) {\n  .dzroot:not([data-theme=\"light\"]) {\n    --bg: #0c1412; --surface: #141f1c; --raised: #1a2724; --ink: #e5eeeb; --muted: #95a8a3; --line: #263531;\n    --accent: #38c6a4; --accent-ink: #062019; --accent-soft: #123a31; --accent-text: #62d9bb;\n    --warn-bg: #3a2d0e; --warn: #ffd57a; --danger: #ff7a6b; --danger-soft: #3d1a17; --ok-soft: #123a2e; --ok: #6fdcb6;\n    --mark: rgba(255, 190, 0, .28); --shadow: 0 1px 2px rgba(0, 0, 0, .3); color-scheme: dark;\n  }\n}\n.dzroot[data-theme=\"dark\"] {\n  --bg: #0c1412; --surface: #141f1c; --raised: #1a2724; --ink: #e5eeeb; --muted: #95a8a3; --line: #263531;\n  --accent: #38c6a4; --accent-ink: #062019; --accent-soft: #123a31; --accent-text: #62d9bb;\n  --warn-bg: #3a2d0e; --warn: #ffd57a; --danger: #ff7a6b; --danger-soft: #3d1a17; --ok-soft: #123a2e; --ok: #6fdcb6;\n  --mark: rgba(255, 190, 0, .28); --shadow: 0 1px 2px rgba(0, 0, 0, .3); color-scheme: dark;\n}\n* { box-sizing: border-box; }\n[hidden]{display:none!important}\n.dzroot { --f-body: \"Atkinson Hyperlegible\", system-ui, sans-serif; --f-head: \"Gabarito\", system-ui, sans-serif; background: var(--bg); color: var(--ink); font: 16px/1.45 var(--f-body); padding-block: 16px 40px; }\n.dzroot h1 { margin: 0 0 4px; font: 800 1.5rem/1.2 var(--f-head); }\nbutton, input, select { font: inherit; color: inherit; }\n:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }\n.lead { display: flex; gap: 10px; align-items: flex-start; background: var(--raised); border: 1px solid var(--line); border-radius: 12px;\n  padding: 10px 12px; font-size: 13px; color: var(--muted); margin: 0 0 14px; }\n.lead svg { flex: none; width: 18px; height: 18px; color: var(--accent); margin-top: 1px; }\ninput, select { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 11px 12px; min-width: 0; }\ninput:focus, select:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px var(--accent-soft); }\n.filled { border-color: var(--accent) !important; background: var(--accent-soft) !important; }\n.calcs { display: grid; gap: 12px; }\n@media (min-width: 760px) { .calcs { grid-template-columns: 1fr 1fr; } }\nsection.calc { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 14px; min-width: 0; }\nsection.calc h2 { margin: 0 0 2px; font: 700 17px/1.25 var(--f-head); display: flex; align-items: center; gap: 8px; }\nsection.calc h2 svg { width: 20px; height: 20px; color: var(--accent); flex: none; }\nsection.calc p.help { margin: 0 0 12px; color: var(--muted); font-size: 13px; }\n.row { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; flex-wrap: wrap; }\n.row label { flex: 1 0 100%; font-size: 13px; font-weight: 500; color: var(--muted); }\n.row input { flex: 1 1 80px; font-family: var(--f-num); }\n.row select { flex: 0 1 auto; }\n.row span.u { color: var(--muted); font-size: 14px; }\n.res { margin-top: 10px; padding: 12px 14px; border-radius: 12px; background: var(--accent-soft); min-height: 52px; }\n.res strong { display: block; font: 600 24px/1.2 var(--f-num); color: var(--accent-text); }\n.res small { display: block; color: var(--ink); opacity: .8; margin-top: 4px; font-size: 13px; }\n.res.err { background: var(--warn-bg); }\n.res.err strong { font: 600 15px var(--f-body); color: var(--warn); }\n.res:empty::before { content: \"Le résultat s'affiche ici.\"; color: var(--muted); font-size: 13px; }";
 const CI_HTML="<h1>Calculs infirmiers<\/h1>\n  <p class=\"lead\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M12 3l9 16H3z\"/><path d=\"M12 10v4M12 17h.01\"/><\/svg><span>Aide au calcul. Double contrôle de chaque résultat avant toute préparation.<\/span><\/p>\n  <div class=\"calcs\">\n  <section class=\"calc\" id=\"c1\">\n    <h2><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M18 2l4 4M20 4l-3.5 3.5M16.5 7.5L8 16l-3-3 8.5-8.5M5 13l-3 3\"/><\/svg>Volume à prélever<\/h2>\n    <p class=\"help\">Dose prescrite et concentration de l'ampoule ou du flacon reconstitué.<\/p>\n    <div class=\"row\"><label for=\"c1-dose\">Dose prescrite<\/label><input id=\"c1-dose\" inputmode=\"decimal\" data-k=\"dose\" placeholder=\"ex. 5\"><select id=\"c1-udose\" data-k=\"udose\" aria-label=\"Unité de la dose\"><\/select><\/div>\n    <div class=\"row\"><label for=\"c1-qte\">Ampoule / flacon : quantité dans volume<\/label><input id=\"c1-qte\" inputmode=\"decimal\" data-k=\"qte\"><select id=\"c1-uqte\" data-k=\"uqte\" aria-label=\"Unité\"><\/select><span class=\"u\">dans<\/span><input id=\"c1-vol\" inputmode=\"decimal\" data-k=\"vol\" aria-label=\"Volume en mL\"><span class=\"u\">mL<\/span><\/div>\n    <div class=\"res\"><\/div>\n  <\/section>\n\n  <section class=\"calc\" id=\"c2\">\n    <h2><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M9 3h6M10 3v6l-5 9a2 2 0 002 3h10a2 2 0 002-3l-5-9V3\"/><path d=\"M7 15h10\"/><\/svg>Dilution et concentration finale<\/h2>\n    <p class=\"help\">Quantité de médicament, volume qu'elle occupe, volume final voulu.<\/p>\n    <div class=\"row\"><label for=\"c2-qte\">Quantité de médicament<\/label><input id=\"c2-qte\" inputmode=\"decimal\" data-k=\"qte\"><select id=\"c2-uqte\" data-k=\"uqte\" aria-label=\"Unité\"><\/select><\/div>\n    <div class=\"row\"><label for=\"c2-vmed\">Volume du médicament prélevé<\/label><input id=\"c2-vmed\" inputmode=\"decimal\" data-k=\"vmed\"><span class=\"u\">mL<\/span><\/div>\n    <div class=\"row\"><label for=\"c2-vfin\">Volume final (seringue ou poche)<\/label><input id=\"c2-vfin\" inputmode=\"decimal\" data-k=\"vfin\"><span class=\"u\">mL<\/span><\/div>\n    <div class=\"res\"><\/div>\n  <\/section>\n\n  <section class=\"calc\" id=\"c3\">\n    <h2><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" aria-hidden=\"true\"><rect x=\"2\" y=\"8\" width=\"16\" height=\"8\" rx=\"1.5\"/><path d=\"M18 12h4M6 8v8M10 8v8\"/><\/svg>Débit de seringue électrique (SAP)<\/h2>\n    <p class=\"help\">Posologie prescrite et contenu de la seringue.<\/p>\n    <div class=\"row\"><label for=\"c3-poso\">Posologie prescrite<\/label><input id=\"c3-poso\" inputmode=\"decimal\" data-k=\"poso\"><select id=\"c3-uposo\" data-k=\"uposo\" aria-label=\"Unité de posologie\">\n      <option value=\"mg|h|0\">mg/h<\/option><option value=\"µg|h|0\">µg/h<\/option><option value=\"µg|min|0\">µg/min<\/option>\n      <option value=\"µg|min|1\">µg/kg/min<\/option><option value=\"µg|h|1\">µg/kg/h<\/option><option value=\"mg|h|1\">mg/kg/h<\/option>\n      <option value=\"g|h|0\">g/h<\/option><option value=\"UI|h|0\">UI/h<\/option><option value=\"UI|h|1\">UI/kg/h<\/option><\/select><\/div>\n    <div class=\"row\" data-poids><label for=\"c3-poids\">Poids du patient<\/label><input id=\"c3-poids\" inputmode=\"decimal\" data-k=\"poids\"><span class=\"u\">kg<\/span><\/div>\n    <div class=\"row\"><label for=\"c3-qte\">Seringue : quantité dans volume<\/label><input id=\"c3-qte\" inputmode=\"decimal\" data-k=\"qte\"><select id=\"c3-uqte\" data-k=\"uqte\" aria-label=\"Unité\"><\/select><span class=\"u\">dans<\/span><input id=\"c3-vol\" inputmode=\"decimal\" data-k=\"vol\" aria-label=\"Volume en mL\"><span class=\"u\">mL<\/span><\/div>\n    <div class=\"res\"><\/div>\n  <\/section>\n\n  <section class=\"calc\" id=\"c4\">\n    <h2><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M7 2h10v7a5 5 0 01-10 0z\"/><path d=\"M12 14v3M12 20h.01M12 22h.01\"/><\/svg>Débit de perfusion<\/h2>\n    <p class=\"help\">Volume à passer et durée.<\/p>\n    <div class=\"row\"><label for=\"c4-vol\">Volume à perfuser<\/label><input id=\"c4-vol\" inputmode=\"decimal\" data-k=\"vol\"><span class=\"u\">mL<\/span><\/div>\n    <div class=\"row\"><label for=\"c4-h\">Durée<\/label><input id=\"c4-h\" inputmode=\"decimal\" data-k=\"h\" aria-label=\"Heures\"><span class=\"u\">h<\/span><input id=\"c4-min\" inputmode=\"decimal\" data-k=\"min\" aria-label=\"Minutes\"><span class=\"u\">min<\/span><\/div>\n    <div class=\"row\"><label for=\"c4-gtt\">Perfuseur<\/label><select id=\"c4-gtt\" data-k=\"gtt\">\n      <option value=\"20\">Standard : 20 gouttes/mL<\/option><option value=\"15\">Transfuseur : 15 gouttes/mL<\/option><option value=\"60\">Métrique pédiatrique : 60 gouttes/mL<\/option><\/select><\/div>\n    <div class=\"res\"><\/div>\n  <\/section>\n\n  <section class=\"calc\" id=\"c5\">\n    <h2><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/><\/svg>Score de Glasgow<\/h2>\n    <p class=\"help\">Meilleure réponse pour chaque item.<\/p>\n    <div class=\"row\"><label for=\"c5-y\">Ouverture des yeux (Y)<\/label><select id=\"c5-y\" data-k=\"y\"><option value=\"4\">4 · spontanée<\/option><option value=\"3\">3 · au bruit<\/option><option value=\"2\">2 · à la douleur<\/option><option value=\"1\">1 · nulle<\/option><\/select><\/div>\n    <div class=\"row\"><label for=\"c5-v\">Réponse verbale (V)<\/label><select id=\"c5-v\" data-k=\"v\"><option value=\"5\">5 · orientée<\/option><option value=\"4\">4 · confuse<\/option><option value=\"3\">3 · inappropriée<\/option><option value=\"2\">2 · incompréhensible<\/option><option value=\"1\">1 · nulle<\/option><\/select><\/div>\n    <div class=\"row\"><label for=\"c5-m\">Réponse motrice (M)<\/label><select id=\"c5-m\" data-k=\"m\"><option value=\"6\">6 · aux ordres<\/option><option value=\"5\">5 · orientée<\/option><option value=\"4\">4 · évitement<\/option><option value=\"3\">3 · flexion stéréotypée<\/option><option value=\"2\">2 · extension stéréotypée<\/option><option value=\"1\">1 · nulle<\/option><\/select><\/div>\n    <div class=\"res\"><\/div>\n  <\/section>\n\n  <section class=\"calc\" id=\"c6\">\n    <h2><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" aria-hidden=\"true\"><rect x=\"7\" y=\"6\" width=\"10\" height=\"16\" rx=\"4\"/><path d=\"M10 2h4v4h-4z\"/><\/svg>Autonomie d'une bouteille d'O<sub>2<\/sub><\/h2>\n    <p class=\"help\">Pression × volume ÷ débit, moins 10 % de sécurité.<\/p>\n    <div class=\"row\"><label for=\"c6-bar\">Pression lue<\/label><input id=\"c6-bar\" inputmode=\"decimal\" data-k=\"bar\" value=\"200\"><span class=\"u\">bar<\/span><\/div>\n    <div class=\"row\"><label for=\"c6-vb\">Volume de la bouteille<\/label><select id=\"c6-vb\" data-k=\"vb\"><option value=\"5\">B5 · 5 L<\/option><option value=\"2\">B2 · 2 L<\/option><option value=\"15\">B15 · 15 L<\/option><\/select><\/div>\n    <div class=\"row\"><label for=\"c6-deb\">Débit d'O<sub>2<\/sub><\/label><input id=\"c6-deb\" inputmode=\"decimal\" data-k=\"deb\" value=\"6\"><span class=\"u\">L/min<\/span><\/div>\n    <div class=\"res\"><\/div>\n  <\/section>\n  <\/div>";
 function CI_INIT(sh){
 const $ = (s, r = sh) => r.querySelector(s);
@@ -2448,7 +2524,6 @@ function renderSMUR(){
   const fiches=SMUR_FICHES.map(id=>F.find(f=>f.id===id)).filter(Boolean);
   const host=document.getElementById("dzhost");
   host.innerHTML=`<section class="fiche smur-page">
-    <div class="eyebrow">Réflexes d’urgence · SMUR</div>
     <h1 style="font-size:clamp(1.7rem,4.5vw,2.4rem);margin-top:6px">Fiches SMUR</h1>
     <p style="color:var(--muted);max-width:62ch">Un accès rapide aux fiches d’urgence déjà présentes dans Soignote. Touchez une fiche pour retrouver les signes, les examens, le traitement et le rôle infirmier.</p>
     <p><a class="btn primary" href="#smur" style="text-decoration:none;display:inline-block">Ouvrir le Guide SMUR complet (${SMUR.length} entrées)</a></p>
@@ -2458,10 +2533,12 @@ function renderSMUR(){
   </section>`;
   host.querySelectorAll(".card").forEach(b=>b.onclick=()=>openFiche(b.dataset.id,"doses"));
 }
+/* Les calculateurs isolés reprennent les couleurs de l'application. */
+const SHADOW_THEME=`.dzroot.dzroot.dzroot{--bg:var(--s-bg);--surface:var(--s-surface);--surface-2:var(--s-bg);--raised:var(--s-surface);--fg:var(--s-ink);--ink:var(--s-ink);--muted:var(--s-muted);--line:var(--s-line);--accent:var(--s-accent);--accent-fg:var(--s-accent-ink);--accent-ink:var(--s-accent-ink);--accent-soft:var(--s-soft);--accent-text:var(--s-accent)}.dzroot h1{font-family:"Gabarito",system-ui,sans-serif;font-weight:700}section.calc,.panel,.lead{border-color:transparent!important}`;
 function mountShadow(css,html,init){
   const host=document.getElementById("dzhost");
   const sh=host.shadowRoot||host.attachShadow({mode:"open"});
-  sh.innerHTML="<style>"+css+"</style><div class=\"dzroot\">"+html+"</div>";
+  sh.innerHTML="<style>"+css+SHADOW_THEME+"</style><div class=\"dzroot\">"+html+"</div>";
   const th=document.documentElement.getAttribute("data-theme");
   if(th) sh.querySelector(".dzroot").setAttribute("data-theme",th);
   init(sh);
@@ -2476,7 +2553,6 @@ function renderNews2(){
     ['conscious','Conscience','', 'Alerte, confusion nouvelle ou réponse V/P/U']
   ];
   const host=document.getElementById("dzhost");host.innerHTML=`<section class="news2">
-    <div class="eyebrow">Évaluation de la gravité · adulte</div>
     <h1>Score NEWS2</h1>
     <p class="lead">Saisissez les constantes mesurées. Le score se recalcule automatiquement. Une alerte est affichée dès qu’un paramètre vaut 3 points.</p>
     <div class="news2-grid">
@@ -2531,7 +2607,6 @@ function renderNews2(){
 }
 function renderClearance(){
   const host=document.getElementById("dzhost");host.innerHTML=`<section class="news2 clearance">
-    <div class="eyebrow">Fonction rénale · adulte</div>
     <h1>Clairance de la créatinine</h1>
     <p class="lead">Estimation selon Cockcroft–Gault. Saisissez l’âge, le poids utilisé pour le calcul, le sexe et la créatinine sérique.</p>
     <section class="news2-card">
@@ -2560,7 +2635,6 @@ function renderClearance(){
 }
 function renderBMI(){
   const host=document.getElementById("dzhost");host.innerHTML=`<section class="news2 bmi-tool">
-    <div class="eyebrow">Repères anthropométriques</div>
     <h1>IMC & surface corporelle</h1>
     <p class="lead">Saisissez la taille et le poids. Les deux résultats se mettent à jour automatiquement.</p>
     <section class="news2-card">
@@ -2589,7 +2663,6 @@ function renderBMI(){
 }
 function renderRenalDose(){
   const host=document.getElementById("dzhost");host.innerHTML=`<section class="news2 renal-dose">
-    <div class="eyebrow">Aide au calcul · protocole médicamenteux</div>
     <h1>Posologie & fonction rénale</h1>
     <p class="lead">Renseignez la dose de référence et les coefficients d’adaptation indiqués par le protocole validé du médicament. Le calculateur ne choisit pas de seuil ni de posologie à votre place.</p>
     <section class="news2-card">
@@ -2621,7 +2694,6 @@ function renderRenalDose(){
 }
 function renderPrivacy(){
   app.innerHTML=`<section class="privacy">
-    <div class="eyebrow">Confidentialité · sécurité · données de santé</div>
     <h1>RGPD et sécurité des données</h1>
     <p class="lead">Cette page décrit l’état actuel de Soignote et les règles d’usage à respecter. Elle ne constitue pas une attestation juridique de conformité RGPD ou HDS.</p>
     <div class="privacy-grid">
@@ -2678,8 +2750,7 @@ function smurCard(p){
 function renderSmurList(){
   const chs=Object.keys(SMUR_CH);
   app.innerHTML=`<section class="hero">
-    <div class="eyebrow">Urgences · SMUR</div>
-    <h1>Guide SMUR <mark>version 2</mark>.</h1>
+    <h1>Guide SMUR</h1>
     <p>Version 2 : protocoles et médicaments d’urgence adaptés du Guide thérapeutique SMUR-Urgences (édition 2019), mis à jour sur les recommandations récentes et reliés aux fiches Soignote.</p>
     <div class="stats"><span><b>${SMUR.filter(p=>p.ch!=="med").length}</b> protocoles</span><span><b>${SMUR.filter(p=>p.ch==="med").length}</b> médicaments</span><span><b>${chs.length}</b> thèmes</span></div>
     <div class="search"><svg viewBox="0 0 24 24" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
@@ -2769,12 +2840,16 @@ function renderSmurProto(id){
   window.scrollTo(0,0);
 }
 
-function go(v){state.view=v;setTabs(v);if(v==="home")renderHome();else if(v==="quiz")renderQuiz();else if(v==="doses")renderDoses();else if(v==="privacy")renderPrivacy();else if(v==="smur")renderSmurList();else renderList(v==="fav");window.scrollTo(0,0)}
+function go(v){state.view=v;setTabs(v);if(v==="home")renderHome();else if(v==="quiz")renderQuiz();else if(v==="doses")renderDoses();else if(v==="train")renderTrain();else if(v==="privacy")renderPrivacy();else if(v==="smur")renderSmurList();else renderList(v==="fav");window.scrollTo(0,0)}
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{if(location.hash)history.replaceState(null,"",location.pathname+location.search);go(b.dataset.view)});
 document.getElementById("home").onclick=()=>{state.cat=null;state.q="";if(location.hash)history.replaceState(null,"",location.pathname+location.search);go("home")};
-function route(){const id=location.hash.slice(1);if(id==="resp"&&typeof renderResp==="function"){document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-pressed","false"));renderResp(app,{calc:true});window.scrollTo(0,0);return}if(id==="lexique"&&typeof renderLexique==="function"){document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-pressed","false"));renderLexique();return}if(id==="doses"){go("doses");return}if(id==="smur"){go("smur");return}if(SMUR_INDEX.has(id)){setTabs("smur");renderSmurProto(id);return}const gm=id.match(/^guide-(\d+)$/);if(gm){setTabs("smur");renderGuidePage(+gm[1]);return}if(id&&F.some(f=>f.id===id)){setTabs("list");renderFiche(id)}else go(state.view)}
+function route(){const id=location.hash.slice(1);if(id==="ecg-ions"&&typeof renderEcgIons==="function"){setTabs("train");renderEcgIons(app,"voir");window.scrollTo(0,0);return}if(id==="resp"&&typeof renderResp==="function"){document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-pressed","false"));renderResp(app,{calc:true});window.scrollTo(0,0);return}if(id==="lexique"&&typeof renderLexique==="function"){document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-pressed","false"));renderLexique();return}if(id==="doses"||id==="train"){go(id);return}if(id==="ecg-quiz"){setTabs("train");renderEcgIons(app,"quiz");window.scrollTo(0,0);return}const em=id.match(/^ex-(\w+)$/);if(em){setTabs("train");renderExercise(em[1]);return}if(id==="smur"){go("smur");return}if(SMUR_INDEX.has(id)){setTabs("smur");renderSmurProto(id);return}const gm=id.match(/^guide-(\d+)$/);if(gm){setTabs("smur");renderGuidePage(+gm[1]);return}if(id&&F.some(f=>f.id===id)){setTabs("list");renderFiche(id)}else go(state.view)}
 window.addEventListener("hashchange",route);
-const setHdr=()=>{const h=document.querySelector("header.top");if(h)document.documentElement.style.setProperty("--hdr",(h.offsetHeight)+"px")};
+const setHdr=()=>{const h=document.querySelector("header.top");if(h)document.documentElement.style.setProperty("--hdr",(h.offsetHeight+(parseFloat(getComputedStyle(document.body,"::before").height)||0))+"px")};
+/* La bande de la barre d'état reprend la couleur de l'écran affiché ; les onglets actifs restent visibles. */
+const onRender=()=>{const f=app.querySelector(".fhead");document.body.style.setProperty("--topc",f?getComputedStyle(f).backgroundColor:"var(--field)");
+  app.querySelectorAll('.subtabs,.chips').forEach(n=>{const a=n.querySelector('[aria-pressed="true"]');if(a&&n.scrollWidth>n.clientWidth)n.scrollLeft=a.offsetLeft-n.offsetLeft-16})};
+new MutationObserver(onRender).observe(app,{childList:true});
 setHdr();window.addEventListener("resize",setHdr);
 route();
 </script>

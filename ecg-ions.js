@@ -8,9 +8,9 @@ const NORMAL={rr:.8,p:.12,pr:.16,qw:.08,r:1,st:0,tc:.25,ts:.035,ta:.28};
 
 /* tc/ts/ta : centre, largeur et amplitude de l'onde T ; u : onde U. Temps en secondes depuis le pic R. */
 const IONS={
- k:{n:"Potassium",s:"K⁺",c:"--c-cardio",norme:"3,5 à 5,0 mmol/l"},
- ca:{n:"Calcium",s:"Ca²⁺",c:"--accent",norme:"calcémie totale 2,20 à 2,60 mmol/l"},
- mg:{n:"Magnésium",s:"Mg²⁺",c:"--c-pharma",norme:"environ 0,75 à 1,00 mmol/l"}};
+ k:{n:"Potassium",s:"K⁺",c:"--e-k",norme:"3,5 à 5,0 mmol/l"},
+ ca:{n:"Calcium",s:"Ca²⁺",c:"--e-ca",norme:"calcémie totale 2,20 à 2,60 mmol/l"},
+ mg:{n:"Magnésium",s:"Mg²⁺",c:"--e-mg",norme:"environ 0,75 à 1,00 mmol/l"}};
 const T=[
  {id:"hyperk",ion:"k",up:1,n:"Hyperkaliémie",signe:"Onde T ample, pointue et étroite",w:{...NORMAL,p:.06,pr:.18,qw:.1,r:.85,tc:.25,ts:.026,ta:.95,sym:1},mark:"t",
   ecg:["T amples, pointues, symétriques, à base étroite","Si ça s'aggrave : P aplatie puis absente, PR long, QRS qui s'élargit","Stade ultime : aspect sinusoïdal, puis fibrillation ventriculaire ou asystolie"],
@@ -89,7 +89,10 @@ Trace.prototype.resize=function(){
 };
 Trace.prototype.paint=function(){
   const c=this.base.getContext("2d"),d=this.d,W=this.W,el=this.cv,ink=css(el,"--ink"),mut=css(el,"--muted");
-  const col=this.col=css(el,d.ion&&!this.o.blind?IONS[d.ion].c:"--accent");
+  if(this.o.bare){                                 // version décorative : sans grille ni légende, sur fond coloré
+    this.col=css(el,"--pulse");c.setTransform(this.dpr,0,0,this.dpr,0,0);c.clearRect(0,0,W,H);
+    c.lineJoin=c.lineCap="round";c.strokeStyle=rgba(css(el,"--trace"),.45);c.lineWidth=2;line(c,this.pts,0,W);this.draw(null);return}
+  const col=this.col=css(el,d.ion&&!this.o.blind?IONS[d.ion].c:"--e-ca");
   c.setTransform(this.dpr,0,0,this.dpr,0,0);c.clearRect(0,0,W,H);
   c.lineWidth=1;const sq=PPS*.2;
   for(let i=0,x=0;x<=W;i++,x=i*sq/5){c.strokeStyle=rgba(mut,i%5?.1:.27);c.beginPath();c.moveTo(x,0);c.lineTo(x,H);c.stroke()}
@@ -158,12 +161,12 @@ const STYLE=`<style>
 .ei{padding-block:22px 44px}.ei h1{font-size:clamp(1.7rem,4.5vw,2.4rem);line-height:1.1}
 .ei .lead{color:var(--muted);max-width:60ch;margin:10px 0 0}
 .ei .btn{min-height:44px}.ei-bar{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
-.ei canvas{display:block;width:100%;height:${H}px;border-radius:10px;background:var(--surface);border:1px solid var(--line)}
+.ei canvas{display:block;width:100%;height:${H}px;border-radius:12px;background:var(--paper);}
 .ei-ion{margin-top:28px}.ei-ion>header{display:flex;align-items:center;gap:12px;margin-bottom:12px}
 .ei-ion h2{font-size:1.35rem;line-height:1.15}.ei-ion header p{margin:2px 0 0;color:var(--muted);font-size:.92rem}
 .ei-sym{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;border:3px solid var(--c);font:800 1.05rem var(--f-display);color:var(--ink);background:var(--surface)}
 .ei-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
-.ei-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px;min-width:0}
+.ei-card{background:var(--surface);border-radius:var(--r);padding:14px;min-width:0}
 .ei-card h3{font-size:1.12rem;display:flex;align-items:center;gap:8px}.ei-card h3 svg{width:20px;height:20px;flex:none;stroke:var(--c);stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .ei-card>p{margin:4px 0 10px;font-weight:700}
 .ei-card details{margin-top:8px}.ei-card summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--accent);list-style:none}
@@ -214,7 +217,11 @@ function viewQuiz(body){
     body.querySelector("#ei-next").onclick=()=>{quiz.i++;viewQuiz(body)};
   });
 }
-window.renderEcgIons=function(host){
+/* Tracés d'ambiance de l'accueil : <canvas data-strip="normal"> */
+window.mountEcgStrips=function(root){stop();traces=[...root.querySelectorAll("canvas[data-strip]")].map(cv=>new Trace(cv,T.find(d=>d.id===cv.dataset.strip)||NORM,{bare:true}));paused=false;
+  loadGsap().then(()=>{if(traces.length&&traces[0].cv.isConnected)start()})};
+window.renderEcgIons=function(host,which){
+  if(which)tab=which;
   host.innerHTML=`${STYLE}<section class="ei"><h1>ECG et ions</h1><p class="lead">Ce que le potassium, le calcium et le magnésium changent sur le tracé. La zone colorée montre l'endroit à regarder.</p>
   <nav class="subtabs" aria-label="ECG et ions"><button class="tab" data-et="voir">Tracés</button><button class="tab" data-et="quiz">Quiz</button></nav><div id="ei-body"></div></section>`;
   const paintTabs=()=>host.querySelectorAll("[data-et]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.et===tab)));

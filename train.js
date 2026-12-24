@@ -1,21 +1,5 @@
-/* Soignote, édition pédagogique.
-   Outil de révision pour étudiants en soins infirmiers : cas cliniques fictifs uniquement.
-   Aucun calcul n'est fait sur les données d'un vrai patient. */
-
-/* ===================== Version gratuite / complète ===================== */
-const EDU_KEY="soignote-edu-licence";
-const EDU_SHOP_URL="";                 /* À compléter : lien de paiement Stripe (Payment Link) */
-const EDU_CONTACT="[e-mail de contact]"; /* À compléter */
-const CODE_ALPHA="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-/* Code de licence : SGN-XXXX-XXXX ; les 2 derniers caractères sont une somme de contrôle des 6 premiers.
-   Protection simple, côté appareil : elle décourage le partage mais ne remplace pas un vrai serveur de licences. */
-function codeCheck(body){let h=7;for(const ch of body){h=(h*31+CODE_ALPHA.indexOf(ch)+11)%1024}return CODE_ALPHA[h%32]+CODE_ALPHA[(h>>5)%32]}
-function codeValid(code){const c=String(code||"").toUpperCase().replace(/[^A-Z0-9]/g,"");if(!/^SGN[A-Z0-9]{8}$/.test(c))return false;const b=c.slice(3,9);if([...b].some(x=>!CODE_ALPHA.includes(x)))return false;return codeCheck(b)===c.slice(9)}
-function eduFull(){try{return codeValid(localStorage.getItem(EDU_KEY))}catch(e){return false}}
-/* Version gratuite : les 2 premières fiches de chaque spécialité + 3 types d'exercices. */
-const FREE_FICHES=(()=>{const s=new Set(),n={};F.forEach(f=>{n[f.cat]=(n[f.cat]||0)+1;if(n[f.cat]<=2)s.add(f.id)});return s})();
-const eduCanOpen=id=>eduFull()||FREE_FICHES.has(id);
-
+/* Soignote : exercices de calcul corrigés. Cas cliniques fictifs uniquement, générés à la volée. */
+(function(){
 /* ===================== Outils de génération ===================== */
 const rnd=(a,b,step=1)=>a+step*Math.floor(Math.random()*(Math.floor((b-a)/step)+1));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -24,17 +8,17 @@ const shuffle=a=>{const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floo
 
 /* Chaque générateur renvoie {q, unit, ans, tol (tolérance relative), steps[]} ou {q, choices[], good, steps[]} */
 const EX={
-volume:{t:"Volume à prélever",d:"Dose prescrite et présentation du médicament",free:true,gen(){
+volume:{t:"Volume à prélever",d:"Dose prescrite et présentation du médicament",gen(){
   const c=pick([["Furosémide",20,2,[20,40,60]],["Morphine (diluée)",10,10,[2,3,4,5]],["Amoxicilline (reconstituée)",1000,20,[250,500,750]],["Paracétamol",1000,100,[500,650,750]],["Héparine",25000,5,[5000,7500,12500]],["Kétoprofène (dilué)",100,100,[50,75]],["Métoclopramide",10,2,[5,10]]]);
   const [n,q,v,doses]=c,dose=pick(doses),u=n==="Héparine"?"UI":"mg",ans=dose*v/q;
   return {q:`Prescription : ${n} ${fr(dose)} ${u}. Présentation : ${fr(q)} ${u} dans ${fr(v)} ml. Quel volume prélever ?`,unit:"ml",ans,tol:.02,
     steps:[`Concentration = ${fr(q)} ${u} ÷ ${fr(v)} ml = ${fr(q/v,3)} ${u}/ml`,`Volume = dose ÷ concentration = ${fr(dose)} ÷ ${fr(q/v,3)} = ${fr(ans)} ml`,`Règle de trois : ${fr(q)} ${u} → ${fr(v)} ml, donc ${fr(dose)} ${u} → ${fr(dose)} × ${fr(v)} ÷ ${fr(q)} = ${fr(ans)} ml`]};}},
-gouttes:{t:"Débit en gouttes/min",d:"Perfusion par gravité, perfuseur standard",free:true,gen(){
+gouttes:{t:"Débit en gouttes/min",d:"Perfusion par gravité, perfuseur standard",gen(){
   const vol=pick([250,500,1000,1500,2000]),h=pick([1,2,4,6,8,12,24]),g=pick([20,20,20,15]);
   const ans=vol*g/(h*60);
   return {q:`Passer ${fr(vol)} ml en ${h} h avec un ${g===20?"perfuseur standard (20 gouttes/ml)":"transfuseur (15 gouttes/ml)"}. Combien de gouttes par minute ?`,unit:"gouttes/min",ans,tol:.04,round:true,
     steps:[`Gouttes/min = volume (ml) × gouttes/ml ÷ durée (min)`,`= ${fr(vol)} × ${g} ÷ ${h*60} = ${fr(ans,1)}`,`Arrondi : ≈ ${Math.round(ans)} gouttes/min`]};}},
-debit:{t:"Débit en ml/h",d:"Pompe volumétrique",free:true,gen(){
+debit:{t:"Débit en ml/h",d:"Pompe volumétrique",gen(){
   const vol=pick([50,100,250,500,1000]),m=pick([30,60,90,120,240,360,480,720]);const ans=vol/(m/60);
   return {q:`Passer ${fr(vol)} ml en ${m>=60&&m%60===0?(m/60)+" h":m+" min"}. Quel débit régler sur la pompe ?`,unit:"ml/h",ans,tol:.02,
     steps:[`Débit = volume ÷ durée en heures`,`= ${fr(vol)} ÷ ${fr(m/60)} = ${fr(ans,1)} ml/h`]};}},
@@ -94,29 +78,26 @@ gds:{t:"Gaz du sang",d:"Identifier le trouble acido-basique",gen(){
 };
 const EX_ORDER=["volume","gouttes","debit","concentration","pse","psekg","o2","imc","clairance","glasgow","news2","gds"];
 
-/* ===================== Interface Entraînement ===================== */
+/* ===================== Interface ===================== */
 const EX_STATS_KEY="soignote-edu-stats";
 let exStats={};try{exStats=JSON.parse(localStorage.getItem(EX_STATS_KEY)||"{}")||{}}catch(e){}
 const saveStats=()=>{try{localStorage.setItem(EX_STATS_KEY,JSON.stringify(exStats))}catch(e){}};
-const exAllowed=k=>eduFull()||EX[k].free;
 function renderTrain(){
-  app.innerHTML=`<section class="hero">
-    <div class="eyebrow">Entraînement · cas fictifs corrigés</div>
-    <h1>Calculs de doses, <mark>sans stress</mark>.</h1>
-    <p>Des exercices générés à l’infini, sur des patients fictifs, avec la correction pas à pas. Idéal pour préparer les évaluations de calculs de doses.</p>
-    <div class="stats"><span><b>${EX_ORDER.length}</b> types d’exercices</span><span><b>${Object.values(exStats).reduce((a,s)=>a+(s.n||0),0)}</b> faits</span><span><b>${Object.values(exStats).reduce((a,s)=>a+(s.ok||0),0)}</b> réussis</span></div>
-  </section>
-  <section class="grid">${EX_ORDER.map(k=>{const e=EX[k],s=exStats[k]||{},lock=!exAllowed(k);
-    return `<button class="card" style="--c:var(--accent)" data-ex="${k}">${lock?'<span class="marks">🔒</span>':""}<span class="tag">${lock?"Version complète":"Exercice"}</span><h3>${esc(e.t)}</h3><p>${esc(e.d)}</p><p style="font-size:.8rem">${s.n?`${s.ok||0} / ${s.n} réussis`:"Pas encore commencé"}</p></button>`}).join("")}</section>
-  <p class="note">Exercices d’entraînement sur cas fictifs. Soignote n’est pas un outil d’aide à la prescription ni au calcul de doses pour un patient réel.</p>`;
-  app.querySelectorAll("[data-ex]").forEach(b=>b.onclick=()=>{const k=b.dataset.ex;if(!exAllowed(k)){location.hash="unlock";return}location.hash="ex-"+k});
+  app.innerHTML=`<section class="hm"><div class="hero"><h1>Exercices</h1><p>Entraîne-toi sur les fiches, les tracés ECG et les calculs de doses.</p></div>
+    <h2 style="margin-top:22px">Quiz</h2><div class="hm-list">
+      ${hmRow('id="tq"',ico("quiz"),"Questions de partiel","10 questions, les fiches à revoir d'abord")}
+      ${hmRow('id="te"',ico("news"),"Tracés ECG","Trouve le trouble ionique en 6 tracés")}</div>
+    <h2>Calculs</h2><div class="hm-list">${EX_ORDER.map(k=>{const e=EX[k],s=exStats[k]||{};return hmRow(`data-ex="${k}"`,ico("calc"),e.t,s.n?`${s.ok||0} sur ${s.n} réussis`:e.d)}).join("")}</div>
+    <p class="note">Les exercices portent sur des patients fictifs, générés au hasard, avec la correction pas à pas.</p></section>`;
+  document.getElementById("tq").onclick=()=>go("quiz");
+  document.getElementById("te").onclick=()=>{location.hash="ecg-quiz"};
+  app.querySelectorAll("[data-ex]").forEach(b=>b.onclick=()=>{location.hash="ex-"+b.dataset.ex});
 }
 function renderExercise(k){
   if(!EX[k]){go("train");return}
-  if(!exAllowed(k)){renderUnlock();return}
   const e=EX[k],it=e.gen();let done=false;
   app.innerHTML=`<section class="quiz">
-    <button class="back" id="exback">← Entraînement</button>
+    <button class="back" id="exback">← Exercices</button>
     <div class="qcard" style="--c:var(--accent)"><span class="tag">${esc(e.t)}</span>
       <h2 style="margin-top:10px">${esc(it.q)}</h2>
       ${it.choices?`<div class="btnrow" style="flex-direction:column">${it.choices.map((c,i)=>`<button class="btn" data-ch="${i}" style="text-align:left">${esc(c)}</button>`).join("")}</div>`
@@ -147,56 +128,5 @@ function renderExercise(k){
   window.scrollTo(0,0);
 }
 
-/* ===================== Déblocage ===================== */
-function renderUnlock(){
-  const full=eduFull();
-  app.innerHTML=`<section class="privacy">
-    <div class="eyebrow">Version complète</div>
-    <h1>${full?"Version complète activée ✓":"Débloque tout Soignote"}</h1>
-    <div class="privacy-grid">
-      <section class="privacy-card safe"><h2>Version gratuite</h2><ul class="privacy-list"><li>${FREE_FICHES.size} fiches (2 par spécialité)</li><li>3 types d’exercices de calcul</li><li>Quiz sur les fiches gratuites</li></ul></section>
-      <section class="privacy-card info"><h2>Version complète</h2><ul class="privacy-list"><li>Les ${F.length} fiches et le quiz complet</li><li>${EX_ORDER.length} types d’exercices corrigés, à l’infini</li><li>Fonctionne hors connexion, mises à jour incluses</li></ul></section>
-    </div>
-    ${full?"":`<p style="margin-top:16px">${EDU_SHOP_URL?`<a class="btn primary" href="${esc(EDU_SHOP_URL)}" rel="noopener" style="text-decoration:none;display:inline-block">Acheter la version complète</a>`:`<span class="btn" style="display:inline-block">Lien d’achat bientôt disponible</span>`}</p>
-    <section class="news2-card" style="margin-top:16px"><h2>J’ai un code</h2>
-      <div class="news2-row"><label for="lic">Code d’activation<small>Format SGN-XXXX-XXXX, reçu après l’achat</small></label><input id="lic" autocomplete="off" autocapitalize="characters" placeholder="SGN-XXXX-XXXX"></div>
-      <div class="btnrow"><button class="btn primary" id="licgo">Activer</button></div><div id="licmsg"></div></section>`}
-    <p class="note">Le code est conservé sur cet appareil uniquement. Une question ? ${esc(EDU_CONTACT)}</p>
-  </section>`;
-  const b=document.getElementById("licgo");
-  if(b)b.onclick=()=>{const v=document.getElementById("lic").value,m=document.getElementById("licmsg");
-    if(codeValid(v)){try{localStorage.setItem(EDU_KEY,v.toUpperCase().replace(/[^A-Z0-9]/g,""))}catch(e){}m.innerHTML=`<div class="answer">Version complète activée. Merci !</div>`;setTimeout(()=>go("home"),900)}
-    else m.innerHTML=`<div class="answer" style="background:var(--danger-bg)">Code non reconnu. Vérifie la saisie.</div>`};
-  window.scrollTo(0,0);
-}
-
-/* ===================== Pages légales ===================== */
-const LEGAL={
- avertissement:["Avertissement pédagogique",[
-  ["Finalité",["Soignote est un outil de révision destiné aux étudiants en soins infirmiers et à leurs formateurs.","Il n’a pas de finalité médicale : il ne sert ni à poser un diagnostic, ni à décider d’un traitement, ni à calculer une dose pour un patient réel."]],
-  ["Exercices",["Tous les exercices portent sur des patients et des situations fictifs, générés automatiquement.","Les valeurs et posologies citées sont des exemples d’entraînement : elles ne remplacent ni la prescription médicale, ni les protocoles de l’établissement, ni le résumé des caractéristiques du produit."]],
-  ["Contenu",["Les fiches sont des synthèses de révision. Elles peuvent comporter des simplifications et ne remplacent pas les cours ni les recommandations officielles en vigueur."]]]],
- mentions:["Mentions légales",[
-  ["Éditeur",["[Nom et prénom de l’éditeur], entrepreneur individuel","SIRET : [à compléter]","Adresse : [à compléter]","Contact : "+EDU_CONTACT,"Directeur de la publication : [nom]"]],
-  ["Hébergement",["[Nom de l’hébergeur, adresse, téléphone] (ex. GitHub Inc. ou autre prestataire)"]],
-  ["Propriété intellectuelle",["Les textes, exercices et éléments graphiques de Soignote sont protégés. Toute reproduction ou rediffusion sans autorisation est interdite."]]]],
- cgv:["Conditions générales de vente",[
-  ["Objet",["Les présentes conditions encadrent la vente d’une licence d’utilisation de la version complète de Soignote, contenu numérique fourni sans support matériel."]],
-  ["Prix et paiement",["Prix indiqué TTC sur la page d’achat : [prix] €. TVA non applicable, article 293 B du CGI (si franchise en base).","Paiement sécurisé par le prestataire de paiement ; le code d’activation est envoyé par e-mail."]],
-  ["Licence",["Licence personnelle, non transférable, pour [nombre] appareils de l’acheteur.","Accès aux mises à jour pendant [durée ou « la durée de vie du produit »]."]],
-  ["Droit de rétractation",["Conformément à l’article L221-28 13° du Code de la consommation, l’acheteur accepte l’exécution immédiate du contenu numérique et renonce expressément à son droit de rétractation lors de la commande. Cette case doit être cochée sur la page de paiement."]],
-  ["Responsabilité",["Soignote est un outil pédagogique : l’éditeur ne saurait être tenu responsable d’un usage clinique contraire à sa finalité."]],
-  ["Litiges",["Droit français. En cas de litige, recours possible à un médiateur de la consommation : [nom et coordonnées du médiateur].","Contact préalable : "+EDU_CONTACT]]]],
- confidentialite:["Politique de confidentialité",[
-  ["Données traitées dans l’application",["Aucun compte, aucune donnée de santé. L’application garde seulement sur l’appareil : favoris, fiches révisées, scores d’entraînement et code d’activation.","Ces données ne sont pas transmises à l’éditeur."]],
-  ["Achat",["Lors de l’achat, le prestataire de paiement traite nom, e-mail et moyen de paiement selon sa propre politique. L’éditeur conserve l’e-mail et le code délivré pour le support et les obligations comptables (10 ans)."]],
-  ["Vos droits",["Accès, rectification, effacement : écrire à "+EDU_CONTACT+". Réclamation possible auprès de la CNIL (cnil.fr)."]]]]
-};
-function renderLegal(k){
-  const L=LEGAL[k];if(!L){go("home");return}
-  app.innerHTML=`<section class="privacy"><button class="back" id="lgback">← Accueil</button><h1 style="margin-top:8px">${esc(L[0])}</h1>
-    <div class="privacy-grid" style="grid-template-columns:1fr">${L[1].map(([h,l])=>`<section class="privacy-card info"><h2>${esc(h)}</h2><ul class="privacy-list">${l.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></section>`).join("")}</div>
-    <p class="note">Modèle à faire relire par un professionnel du droit avant la mise en vente.</p></section>`;
-  document.getElementById("lgback").onclick=()=>{history.replaceState(null,"",location.pathname+location.search);go("home")};
-  window.scrollTo(0,0);
-}
+window.renderTrain=renderTrain;window.renderExercise=renderExercise;
+})();

@@ -207,7 +207,7 @@ function renderResp(host,opts={}){
   const calc=opts.calc!==false;
   if(!calc)respTab="ref";
   host.innerHTML=`<section class="news2 resp">
-  <div class="eyebrow">Ventilation · Guide SMUR v2</div><h1>Respirateur</h1>
+<h1>Respirateur</h1>
   ${calc?`<nav class="tabs subtabs" style="margin:10px 0 14px"><button class="tab" data-rt="ref" aria-pressed="${respTab==="ref"}">Repères et réglages</button><button class="tab" data-rt="calc" aria-pressed="${respTab==="calc"}">Régler avec un gaz du sang</button></nav>`:""}
   <div id="rbody"></div></section>`;
   host.querySelectorAll("[data-rt]").forEach(b=>b.onclick=()=>{respTab=b.dataset.rt;renderResp(host,opts)});
