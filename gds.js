@@ -11,7 +11,6 @@ const GDS_PRESETS=[
 ];
 function renderGds(host){
   host.innerHTML=`<section class="news2 gds">
-  <div class="eyebrow">Lecteur · équilibre acido-basique</div>
   <h1>Gaz du sang</h1>
   <p class="lead">Saisis au minimum pH, PaCO2 et HCO3. Ajoute Na, Cl, albumine, glycémie, cétonémie et lactates pour le trou anionique et l’orientation diabétique. L’interprétation se met à jour à chaque saisie.</p>
   <div class="gds-presets"><span>Exemples :</span>${GDS_PRESETS.map((p,i)=>`<button class="btn" data-gp="${i}">${p[0]}</button>`).join("")}<button class="btn" data-gp="clear">Effacer</button></div>

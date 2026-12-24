@@ -45,7 +45,7 @@ const ABBR={
 "VVP":"Voie veineuse périphérique","VZV":"Virus varicelle-zona","GABA":"Neurotransmetteur inhibiteur (acide gamma-aminobutyrique)","AC":"Anticorps"
 };
 const ABBR_RE=new RegExp("(?<![A-Za-zÀ-ÿ0-9])("+Object.keys(ABBR).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|")+")(?![A-Za-zÀ-ÿ0-9])","g");
-const ABBR_SKIP="#lexl,button,a,input,textarea,select,label,script,style,abbr,.tab,h1,.eyebrow,.tag,.qcard h2,#exfb";
+const ABBR_SKIP="#lexl,button,a,input,textarea,select,label,script,style,abbr,.tab,h1,.hm h2,.fhead h2,.hm-row,.tag,.qcard h2,#exfb";
 function abbrMark(root){
   if(!root)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>{if(!n.nodeValue.trim())return NodeFilter.FILTER_REJECT;const p=n.parentElement;if(!p||p.closest(ABBR_SKIP))return NodeFilter.FILTER_REJECT;ABBR_RE.lastIndex=0;return ABBR_RE.test(n.nodeValue)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT}});
   const list=[];while(w.nextNode())list.push(w.currentNode);
@@ -68,7 +68,7 @@ function abbrMark(root){
 })();
 function renderLexique(){
   const keys=Object.keys(ABBR).sort((a,b)=>a.localeCompare(b,"fr"));
-  app.innerHTML=`<section class="privacy"><div class="eyebrow">Lexique</div><h1>Abréviations</h1>
+  app.innerHTML=`<section class="privacy"><h1>Abréviations</h1>
     <p>Partout dans l’appli, une abréviation soulignée en pointillé s’explique d’un simple toucher.</p>
     <div class="search" style="margin:12px 0"><input id="lexq" type="search" placeholder="Rechercher (ex. HNF, P2Y12, héparine)" autocomplete="off" style="width:100%"></div>
     <div id="lexl"></div></section>`;
