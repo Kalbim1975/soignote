@@ -4,7 +4,7 @@
    Les propositions sont une aide : le réglage du respirateur relève de la prescription médicale. */
 
 const R_esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const R_num=v=>{if(v===null||v===undefined)return null;const s=String(v).trim().replace(",",".");if(!s)return null;const x=Number(s);return Number.isFinite(x)?x:null};
+const R_num=v=>lireNombre(v).x;
 const R_fr=(x,d=1)=>Number(x).toLocaleString("fr-FR",{maximumFractionDigits:d});
 const R_tbl=(head,rows)=>`<div class="rtbl"><table><thead><tr>${head.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>i?`<td>${c}</td>`:`<th scope="row">${c}</th>`).join("")}</tr>`).join("")}</tbody></table></div>`;
 
@@ -239,8 +239,9 @@ function renderResp(host,opts={}){
   const $=id=>body.querySelector("#r-"+id);
   const run=()=>{
     body.querySelector(".r-vac").hidden=$("mode").value!=="vac";body.querySelector(".r-vsai").hidden=$("mode").value!=="vsai";
-    const g=k=>R_num($(k)&&$(k).value);const v={ctx:$("ctx").value,sexe:$("sexe").value,mode:$("mode").value,taille:g("taille"),ph:g("ph"),pco2:g("pco2"),hco3:g("hco3"),pao2:g("pao2"),lac:g("lac"),prev:g("prev"),fio2:g("fio2"),pep:g("pep"),vt:g("vt"),fr:g("fr"),pplat:g("pplat"),ai:g("ai")};
+    const g=k=>$(k)?R_num(saisie($(k))):null;const v={ctx:$("ctx").value,sexe:$("sexe").value,mode:$("mode").value,taille:g("taille"),ph:g("ph"),pco2:g("pco2"),hco3:g("hco3"),pao2:g("pao2"),lac:g("lac"),prev:g("prev"),fio2:g("fio2"),pep:g("pep"),vt:g("vt"),fr:g("fr"),pplat:g("pplat"),ai:g("ai")};
     const out=$("out");
+    if(refus(body)){out.innerHTML=`<p class="rwarn">${BLOQUE}</p>`;return}
     if(v.ph===null||v.pco2===null){out.innerHTML="<p>Saisis au minimum pH et PaCO2.</p>";return}
     if(!$("ok").checked){out.innerHTML=`<p class="rwarn">Coche « J’ai vérifié les valeurs » : une erreur de lecture de la photo changerait les propositions.</p>`;return}
     const o=R_compute(v),L=(t,a,cls="")=>a.length?`<h3>${t}</h3><ul class="rlist ${cls}">${a.map(x=>`<li>${x}</li>`).join("")}</ul>`:"";

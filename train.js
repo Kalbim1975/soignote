@@ -96,7 +96,7 @@ function renderTrain(){
   app.querySelectorAll("[data-ex]").forEach(b=>b.onclick=()=>{location.hash="ex-"+b.dataset.ex});
 }
 function renderExercise(k){
-  if(!EX[k]){go("train");return}
+  if(!Object.hasOwn(EX,k)){go("train");return}
   const e=EX[k],it=e.gen();let done=false;
   app.innerHTML=`<section class="quiz">
     <button class="back" id="exback">← Exercices</button>
@@ -120,7 +120,7 @@ function renderExercise(k){
     app.querySelectorAll("[data-ch]").forEach(x=>{const cc=it.choices[+x.dataset.ch];x.disabled=true;if(cc===it.good)x.classList.add("good");else if(x===b)x.classList.add("bad")});finish(ok,c)})}
   else{
     const inp=document.getElementById("exans");
-    const check=()=>{const v=readNum(inp.value,true);if(v===null){fb.innerHTML=`<div class="answer" style="background:var(--danger-bg)">Saisis un nombre (la virgule est acceptée).</div>`;return}
+    const check=()=>{const v=readNum(inp.value,true);if(v===null){fb.innerHTML=`<div class="answer" style="background:var(--danger-bg)">${esc(lireNombre(inp.value).err||"Saisis un nombre (la virgule est acceptée).")}</div>`;return}
       const target=it.round?Math.round(it.ans):it.ans;const ok=it.tol===0?Math.round(v)===Math.round(target):Math.abs(v-it.ans)<=Math.max(it.tol*Math.abs(it.ans),0.05)||(it.round&&Math.round(v)===Math.round(it.ans));finish(ok,v)};
     document.getElementById("excheck").onclick=check;inp.addEventListener("keydown",ev=>{if(ev.key==="Enter")check()});
     document.getElementById("exshow").onclick=()=>finish(false,null);
