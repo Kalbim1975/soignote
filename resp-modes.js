@@ -35,7 +35,7 @@ const MODES={
   courbe:"Un petit creux au début (l'effort), puis un plateau de pression. La durée change selon le patient.",
   dit:{normal:"Chaque effort est détecté et aidé. Le patient choisit sa fréquence et la durée de l'inspiration.",
    raide:"Même aide, mais moins de volume : le patient respire vite et petit. Il risque de s'épuiser.",
-   broncho:"L'air entre lentement et le volume chute malgré l'aide.. Surveiller la fatigue.",
+   broncho:"L'air entre lentement et le volume chute malgré l'aide. Surveiller la fatigue.",
    apnee:"Pas d'effort, donc pas de cycle : il n'est plus ventilé. L'alarme d'apnée et la ventilation de secours doivent être réglées."}},
  cpap:{n:"CPAP",long:"Pression positive continue",type:"Barométrique",c:"--c-endo",pep:8,fr:0,etats:["normal","raide","broncho","apnee"],
   regle:"Une seule pression continue (8) et la FiO2",varie:"Tout le reste : le patient respire seul",surv:"Fréquence, SpO2, tirage, conscience, fuites du masque",
