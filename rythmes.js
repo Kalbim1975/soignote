@@ -122,6 +122,10 @@ const D=[
  m:{L:3.2,P:[.2,1.8].map(t=>({t,q:t+.15})),R:[{t:.35,k:"n",pls:1.1},{t:.82,k:"v",src:"v",pls:.15},{t:1.95,k:"n",pls:1.1},{t:2.42,k:"v",src:"v",pls:.15}]},crit:["Le scope affiche souvent le double du pouls","Alternance régulière","Absente avant les ESV","Normal sur les battements sinusaux","Un fin, un large"],
  why:"Chaque battement normal est suivi d'une extrasystole. Seul le battement normal donne un vrai pouls.",cause:["Les mêmes que les ESV, surdosage en digoxine"],
  role:["Prendre le pouls à la main : il peut être deux fois plus lent que le scope","Vérifier digoxine et ionogramme"],pr:[]},
+{id:"trigeminisme",f:"ven",g:1,n:"Trigéminisme ventriculaire",s:"Deux battements normaux, une ESV, et ça recommence",fc:"75",
+ m:{L:2.4,P:[.2,1].map(t=>({t,q:t+.15})),R:[{t:.35,k:"n",pls:1.1},{t:1.15,k:"n"},{t:1.62,k:"v",src:"v",pls:.2}]},crit:["Normale au scope","Irrégulier, mais par cycles de trois","Absente avant les ESV","Normal sur les battements sinusaux","Deux fins, un large"],
+ why:"Une extrasystole ventriculaire revient tous les trois battements. Elle donne peu ou pas de pouls : le pouls semble sauter un temps.",cause:["Les mêmes que les ESV : café, hypokaliémie, hypomagnésémie, hypoxie, ischémie, digoxine"],
+ role:["ESV isolée, trigéminisme (une sur trois), bigéminisme (une sur deux) : noter l'évolution","Pouls à la main, kaliémie, magnésémie, SpO2","Signaler si elles deviennent plus fréquentes, en salves ou mal tolérées"],pr:["smur-ecg"]},
 {id:"riva",f:"ven",g:1,n:"RIVA",s:"QRS larges et réguliers, à vitesse presque normale",fc:"80",
  m:(()=>{const [ts,L]=seq([.75,.75,.75,.75,.75]);return {L,P:[],R:ts.map(t=>({t,k:"v",src:"v",pls:.8}))}})(),crit:["60 à 110/min environ","Régulier","Absente ou sans lien avec les QRS","Non mesurable","Larges"],
  why:"Rythme idioventriculaire accéléré : un foyer du ventricule bat un peu plus vite que le sinus et prend la main pour un moment.",cause:["Reperfusion d'un infarctus (après angioplastie ou thrombolyse)","Digoxine, cardiopathie"],
@@ -273,7 +277,7 @@ function paper(cv,d){
   for(let n=0;n*m.L<S;n++){const o=n*m.L;
     for(const p of m.P){lab(p.t+o,"P",p.q||d.id==="bav3"||p.retro?"#1f5fbf":"#c4161c",H-22);if(!p.q&&d.id!=="bav3"&&!p.retro)lab(p.t+o,"bloquée","#c4161c",H-8)}
     if(/^(normal|bav1|mobitz|wpw$)/.test(d.id))for(const p of m.P)if(p.q){const a=(p.t-.045+o)*pps,b=(p.q-(d.id==="wpw"?.09:.03)+o)*pps;c.strokeStyle="#1f5fbf";c.lineWidth=2;c.beginPath();c.moveTo(a,H-16);c.lineTo(b,H-16);c.stroke();lab((a+b)/2/pps,"PR","#1f5fbf",H-3)}
-    const dense=m.R.length/m.L>2.4;for(const [i,r] of m.R.entries())if(!dense||(i+n*m.R.length)%2===0)lab(r.t+o,r.src==="v"&&/esv|big/.test(d.id)?"ESV":"QRS","#14211d",14);
+    const dense=m.R.length/m.L>2.4;for(const [i,r] of m.R.entries())if(!dense||(i+n*m.R.length)%2===0)lab(r.t+o,r.src==="v"&&/esv|gemin/.test(d.id)?"ESV":"QRS","#14211d",14);
     for(const s of m.S||[])lab(s+o,"spike","#7a3fb0",H-8);
     if(m.at==="fl")lab(.75+o,"ondes F","#1f5fbf",H-8);
     if(m.at==="tdp"){lab(3.4+o,"torsade","#c4161c",H-6);lab(.52+o,"QT long","#1f5fbf",H-6)}
@@ -379,7 +383,7 @@ function vCours(host){
   halt();
 }
 /* Leurres choisis à la main : jamais deux réponses défendables pour un même tracé. */
-const CONF={normal:["bav1","tachy-sinusale","wpw","fa"],"brady-sinusale":["bav3","jonctionnel","mobitz2","normal"],"tachy-sinusale":["tsv","fa","flutter","tv"],pause:["mobitz2","asystolie","mobitz1","pm-capture"],esa:["esv","fa","mobitz1"],fa:["flutter","tachy-sinusale","mobitz1","esa"],flutter:["fa","normal","bav21","tsv"],tsv:["tachy-sinusale","fa","tv","flutter"],wpw:["normal","bav1","bbd"],"fa-wpw":["tv","tsv","fv","torsade"],jonctionnel:["brady-sinusale","bav3","fa"],bav1:["normal","mobitz1","mobitz2","brady-sinusale"],mobitz1:["mobitz2","bav1","bav3","fa"],mobitz2:["mobitz1","bav3","pause","bav21"],bav21:["bav3","brady-sinusale","mobitz1"],bav3:["brady-sinusale","mobitz1","jonctionnel","bav1"],esv:["esa","bigeminisme","torsade"],bigeminisme:["esv","mobitz1","tv"],riva:["tv","normal","pm"],tv:["torsade","tsv","fv","riva"],torsade:["tv","fv","fa-wpw"],fv:["torsade","tv","asystolie","fa"],asystolie:["fv","aesp","pause"],aesp:["normal","asystolie","brady-sinusale"],pm:["riva","tv","bbd"],"pm-capture":["pm","pause","bav3"]};
+const CONF={normal:["bav1","tachy-sinusale","wpw","fa"],"brady-sinusale":["bav3","jonctionnel","mobitz2","normal"],"tachy-sinusale":["tsv","fa","flutter","tv"],pause:["mobitz2","asystolie","mobitz1","pm-capture"],esa:["esv","fa","mobitz1"],fa:["flutter","tachy-sinusale","mobitz1","esa"],flutter:["fa","normal","bav21","tsv"],tsv:["tachy-sinusale","fa","tv","flutter"],wpw:["normal","bav1","bbd"],"fa-wpw":["tv","tsv","fv","torsade"],jonctionnel:["brady-sinusale","bav3","fa"],bav1:["normal","mobitz1","mobitz2","brady-sinusale"],mobitz1:["mobitz2","bav1","bav3","fa"],mobitz2:["mobitz1","bav3","pause","bav21"],bav21:["bav3","brady-sinusale","mobitz1"],bav3:["brady-sinusale","mobitz1","jonctionnel","bav1"],esv:["esa","trigeminisme","torsade"],bigeminisme:["esv","trigeminisme","tv"],trigeminisme:["bigeminisme","esa","mobitz1"],riva:["tv","normal","pm"],tv:["torsade","tsv","fv","riva"],torsade:["tv","fv","fa-wpw"],fv:["torsade","tv","asystolie","fa"],asystolie:["fv","aesp","pause"],aesp:["normal","asystolie","brady-sinusale"],pm:["riva","tv","bbd"],"pm-capture":["pm","pause","bav3"]};
 const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 function vQuiz(host){
   if(!quiz)quiz={deck:mix(Object.keys(CONF)).slice(0,10),i:0,ok:0};

@@ -202,16 +202,17 @@ function R_compute(v){
 }
 
 /* ---------- Interface ---------- */
-let respTab="ref";
+let respTab="anim";
 function renderResp(host,opts={}){
   const calc=opts.calc!==false;
   if(!calc)respTab="ref";
   host.innerHTML=`<section class="news2 resp">
 <h1>Respirateur</h1>
-  ${calc?`<nav class="tabs subtabs" style="margin:10px 0 14px"><button class="tab" data-rt="ref" aria-pressed="${respTab==="ref"}">Repères et réglages</button><button class="tab" data-rt="calc" aria-pressed="${respTab==="calc"}">Régler avec un gaz du sang</button></nav>`:""}
+  ${calc?`<nav class="tabs subtabs" style="margin:10px 0 14px"><button class="tab" data-rt="anim" aria-pressed="${respTab==="anim"}">Modes animés</button><button class="tab" data-rt="ref" aria-pressed="${respTab==="ref"}">Repères et réglages</button><button class="tab" data-rt="calc" aria-pressed="${respTab==="calc"}">Régler avec un gaz du sang</button></nav>`:""}
   <div id="rbody"></div></section>`;
   host.querySelectorAll("[data-rt]").forEach(b=>b.onclick=()=>{respTab=b.dataset.rt;renderResp(host,opts)});
   const body=host.querySelector("#rbody");
+  if(respTab==="anim"){renderRespModes(body);return}
   if(respTab==="ref"){body.innerHTML=`<div class="rgrid">${RESP_REF()}</div>`;return}
   const F=(id,l,s,ph,extra="")=>`<div class="news2-row"><label for="r-${id}">${l}<small>${s}</small></label><input id="r-${id}" data-r="${id}" inputmode="decimal" autocomplete="off" placeholder="${ph}" ${extra}></div>`;
   body.innerHTML=`<p class="lead">Prends en photo le ticket du gaz du sang : les valeurs se remplissent toutes seules, sans réseau. <b>Vérifie chaque valeur avant de lire les propositions.</b></p>
