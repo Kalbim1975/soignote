@@ -336,6 +336,7 @@ const STYLE=`<style>
 .ry-co .ecg-panel{padding:0 0 14px;margin:0}
 .ry-pn{display:flex;justify-content:space-between;gap:10px;margin-top:22px}.ry-pn a{flex:1;text-decoration:none;text-align:center;display:flex;align-items:center;justify-content:center}
 .ry-opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}.ry-opts .btn{min-height:56px;padding:8px}.ry-q{max-width:640px}.ry-fb{margin-top:14px}.ry-fb p{margin:0 0 12px}.ry-fb a{color:var(--accent);font-weight:700;display:flex;align-items:center;min-height:44px}
+.ry-axe table{width:100%;border-collapse:collapse}.ry-axe th,.ry-axe td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}.ry-axe th{font-size:.8rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}.ry-axe td:nth-child(-n+2){font:700 1.1rem var(--f-display);text-align:center;width:44px}.ry-small{color:var(--muted);font-size:.9rem;margin:10px 0 0}
 .ry-st{margin:0;padding:0;list-style:none;counter-reset:s}.ry-st li{counter-increment:s;display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid var(--line);margin:0}.ry-st li:first-child{border:0}.ry-st li::before{content:counter(s);width:36px;height:36px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font:700 1.05rem var(--f-display)}
 @media (max-width:720px){.ry-grid,.ry-duo{grid-template-columns:minmax(0,1fr)}}
 </style>`;
@@ -370,13 +371,19 @@ function vOne(host,d){
   if(p)p.onclick=()=>{paused=!paused;p.textContent=paused?"Reprendre":"Mettre en pause"};
   if(s)s.onclick=()=>{slow=!slow;s.setAttribute("aria-pressed",String(slow))};
 }
-const STEPS=["<b>Le patient d'abord.</b> Conscient ? Pouls ? Tolérance ? Un tracé ne se lit jamais seul.","<b>La fréquence.</b> 300 divisé par le nombre de grands carreaux entre deux QRS. Si c'est irrégulier : compter les QRS sur 6 secondes (30 grands carreaux) et multiplier par 10.","<b>La régularité.</b> Régulier, irrégulier par cycles, ou totalement irrégulier (pense FA) ?","<b>Les ondes P.</b> Présentes ? Identiques ? Une avant chaque QRS ?","<b>Le PR.</b> Entre 0,12 et 0,20 s ? Constant, ou qui s'allonge ? Certaines P sont-elles bloquées ?","<b>Les QRS.</b> Fins : ça vient d'en haut. Larges (0,12 s ou plus) : ventricule, bloc de branche ou préexcitation.","<b>ST, T et QT.</b> Ischémie, trouble ionique, risque de torsade ?"];
+const STEPS=["<b>Le patient d'abord.</b> Conscient ? Pouls ? Tolérance ? Un tracé ne se lit jamais seul.","<b>La fréquence.</b> 300 divisé par le nombre de grands carreaux entre deux QRS. Si c'est irrégulier : compter les QRS sur 6 secondes (30 grands carreaux) et multiplier par 10.","<b>La régularité.</b> Régulier, irrégulier par cycles, ou totalement irrégulier (pense FA) ?","<b>L'axe.</b> Regarde DI et aVF : les deux positifs, axe normal. DI positif et aVF négatif : axe gauche (hémibloc antérieur gauche s'il dépasse −30°). DI négatif et aVF positif : axe droit.","<b>Les ondes P.</b> Présentes ? Identiques ? Une avant chaque QRS ?","<b>Le PR.</b> Entre 0,12 et 0,20 s ? Constant, ou qui s'allonge ? Certaines P sont-elles bloquées ?","<b>Les QRS.</b> Fins : ça vient d'en haut. Larges (0,12 s ou plus) : ventricule, bloc de branche ou préexcitation.","<b>ST, T et QT.</b> Ischémie, trouble ionique, risque de torsade ?"];
 function vCours(host){
   host.innerHTML=`${STYLE}<section class="ry"><h1>Module ECG</h1><p class="lead">Tous les cours de Soignote sur l'ECG et le rythme, au même endroit.</p>${tabs("rythmes-cours")}
-  <h2>Lire un tracé en 7 étapes</h2><div class="ry-box"><ol class="ry-st">${STEPS.map(x=>`<li><span>${x}</span></li>`).join("")}</ol></div>
+  <h2>Lire un tracé en 8 étapes</h2><div class="ry-box"><ol class="ry-st">${STEPS.map(x=>`<li><span>${x}</span></li>`).join("")}</ol></div>
   <h2>Les bases</h2>${["smur-scope","smur-ecg"].map(sheet).join("")}
   <h2>Ischémie et infarctus</h2><details class="ry-co"><summary>Comprendre ST+ et ST−</summary>${ecgSTPanel()}</details>${["smur-sca-diag","smur-sca-strat"].map(sheet).join("")}${fiche("sca")}
   <h2>Troubles du rythme et de conduction</h2>${["smur-trc","smur-tachy","smur-brady","smur-fa48"].map(sheet).join("")}${fiche("fa")}${fiche("bav")}
+  <h2>L'axe et les hémiblocs</h2><div class="ry-box ry-axe"><table><thead><tr><th scope="col">DI</th><th scope="col">aVF</th><th scope="col">Axe</th><th scope="col">À évoquer</th></tr></thead><tbody>
+  <tr><td>+</td><td>+</td><td>Normal (−30° à +90°)</td><td>—</td></tr>
+  <tr><td>+</td><td>−</td><td>Gauche</td><td>Hémibloc antérieur gauche si au-delà de −30° : qR en DI et aVL, rS en DII, DIII, aVF ; QRS fin</td></tr>
+  <tr><td>−</td><td>+</td><td>Droit</td><td>Hémibloc postérieur gauche si au-delà de +100°, une fois éliminés cœur droit, embolie pulmonaire et sujet longiligne</td></tr>
+  <tr><td>−</td><td>−</td><td>Extrême</td><td>Origine ventriculaire, inversion d'électrodes : refaire le tracé</td></tr></tbody></table>
+  <p class="ry-small">Un hémibloc seul est rarement grave. Associé à un bloc de branche droit, c'est un bloc bifasciculaire : surveiller l'apparition d'un BAV.</p></div>
   <h2>Arrêt cardiaque et appareils</h2>${["smur-acr","smur-acr-causes","smur-choc-electrique","smur-dai"].map(sheet).join("")}${fiche("acr")}
   <h2>Médicaments du rythme</h2>${["smur-cordarone","smur-striadyne","smur-digoxine","smur-atropine"].map(sheet).join("")}
   <h2>Troubles ioniques</h2><a class="btn primary" href="#ecg-ions" style="text-decoration:none;display:inline-flex;align-items:center">Voir les tracés potassium, calcium, magnésium</a>${NOTE}</section>`;

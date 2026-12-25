@@ -23,6 +23,69 @@ const RESP_REF=()=>`
 <p><b>Modes mixtes</b> (🔴🔵) : VAC-AI ou AI avec volume garanti. La machine aide en pression mais assure un volume minimum à chaque cycle.</p>
 <p class="rwarn">À retenir : en volumétrique on regarde la pression, en barométrique on regarde le volume.</p>
 </section>
+<section class="news2-card rcirc"><style>
+.rcirc svg{width:100%;height:auto;display:block;max-width:680px;margin:6px auto 0}
+.rcirc ol{margin:12px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px 16px;counter-reset:lg}
+.rcirc ol li{counter-increment:lg;display:grid;grid-template-columns:26px minmax(0,1fr);gap:8px;align-items:start;margin:0}
+.rcirc ol li::before{content:counter(lg);width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--surface);font:700 .78rem/24px var(--f-body);text-align:center}
+
+.iv-box{fill:var(--soft);stroke:var(--line);stroke-width:2}.iv-screen{fill:#0E2730}
+.iv-scr-t{fill:#7CF0D8;font:800 16px var(--f-display)}.iv-scr-s{fill:#E6F4F1;font:600 13px "IBM Plex Mono",ui-monospace,monospace}.iv-scr-xs{fill:#9FB9B4;font:700 9px var(--f-body)}
+.iv-curve{fill:none;stroke:#FFD66B;stroke-width:2.2;stroke-linejoin:round}.iv-axis{stroke:#3A5A60}
+.iv-knob{fill:var(--surface);stroke:var(--muted);stroke-width:2}.iv-alarm{fill:var(--danger)}.iv-alarm-t{fill:#fff}
+.iv-port{fill:var(--surface);stroke:var(--ink);stroke-width:2}.iv-lab{fill:var(--muted);font:700 11px var(--f-body)}
+.iv-tube{fill:none;stroke-width:12;stroke-linecap:round}.iv-insp{stroke:#63C9F5}.iv-exp{stroke:#9AA9A6}.iv-sonde{stroke:#BFD9E2;stroke-width:8}
+.iv-flow{fill:none;stroke:#fff;stroke-width:3;stroke-dasharray:2 14;stroke-linecap:round;opacity:.9;animation:ivflow 1.4s linear infinite}
+@keyframes ivflow{to{stroke-dashoffset:-32}}@media (prefers-reduced-motion:reduce){.iv-flow{animation:none}}
+.iv-filter{fill:var(--surface);stroke:#2A9DB5;stroke-width:2.5}.iv-mesh{stroke:#2A9DB5;stroke-width:1.5}.iv-co2{fill:#FFD166;stroke:var(--ink);stroke-width:1.5}
+.iv-skin{fill:color-mix(in srgb,#D6688F 16%,var(--surface));stroke:var(--line);stroke-width:2}
+.iv-trachea,.iv-bronchi{fill:none;stroke:color-mix(in srgb,#E0584D 32%,var(--surface));stroke-linecap:round}.iv-trachea{stroke-width:16}.iv-bronchi{stroke-width:8}
+.iv-sonde-in{fill:none;stroke:#BFD9E2;stroke-width:6;stroke-linecap:round}
+.iv-cuff{fill:rgba(42,157,181,.45);stroke:#2A9DB5;stroke-width:2}.iv-lung{fill:color-mix(in srgb,#2A9DB5 22%,var(--surface));stroke:#2A9DB5;stroke-width:2}
+.iv-pin circle{fill:var(--ink)}.iv-pin text{fill:var(--surface);font:800 12px var(--f-body);text-anchor:middle}
+</style><h2>Le circuit, de la machine au patient</h2>
+<p>Ce qu'il faut savoir regarder autour d'un patient intubé : chaque numéro est un point de surveillance infirmière.</p>
+<svg class="ill-svg" viewBox="0 0 660 380" role="img" aria-labelledby="ivT ivD"><title id="ivT">Schéma d'un patient intubé sous respirateur</title><desc id="ivD">Le respirateur envoie l'air par la branche inspiratoire, à travers le filtre et la pièce en Y, dans la sonde d'intubation dont le ballonnet est gonflé dans la trachée. L'air ressort par la branche expiratoire. L'écran affiche les réglages et la courbe de pression.</desc>
+
+<rect x="18" y="40" width="206" height="250" rx="16" class="iv-box"/>
+<rect x="34" y="56" width="174" height="134" rx="8" class="iv-screen"/>
+<text x="44" y="76" class="iv-scr-t">VAC</text><text x="198" y="76" class="iv-scr-s" text-anchor="end">FiO2 40 %</text>
+<text x="44" y="96" class="iv-scr-s">Vt 450 mL</text><text x="198" y="96" class="iv-scr-s" text-anchor="end">Fr 16/min</text>
+<text x="44" y="114" class="iv-scr-s">PEP 5</text><text x="198" y="114" class="iv-scr-s" text-anchor="end">Pplat 22</text>
+<path d="M44 176 h10 l6 -38 l8 0 l3 12 l14 0 l4 26 h28 l6 -38 l8 0 l3 12 l14 0 l4 26 h28" class="iv-curve"/>
+<line x1="44" y1="176" x2="198" y2="176" class="iv-axis"/><text x="198" y="186" class="iv-scr-xs" text-anchor="end">pression des voies aériennes</text>
+<circle cx="60" cy="226" r="11" class="iv-knob"/><circle cx="96" cy="226" r="11" class="iv-knob"/><circle cx="132" cy="226" r="11" class="iv-knob"/>
+<rect x="160" y="214" width="48" height="24" rx="6" class="iv-alarm"/><text x="184" y="230" class="iv-scr-xs iv-alarm-t" text-anchor="middle">ALARME</text>
+<circle cx="62" cy="268" r="8" class="iv-port"/><text x="76" y="272" class="iv-lab">insp.</text>
+<circle cx="170" cy="268" r="8" class="iv-port"/><text x="138" y="272" class="iv-lab">exp.</text>
+
+<path d="M62 276 C62 340 300 340 382 296 L420 270" class="iv-tube iv-insp"/>
+<path d="M62 276 C62 340 300 340 382 296 L420 270" class="iv-flow"/>
+<path d="M170 276 C180 312 300 306 372 278 L420 260" class="iv-tube iv-exp"/>
+
+<rect x="418" y="246" width="34" height="34" rx="9" class="iv-filter"/><path d="M425 255 h20 M425 263 h20 M425 271 h20" class="iv-mesh"/>
+<rect x="452" y="256" width="22" height="14" rx="3" class="iv-co2"/>
+<path d="M474 263 C492 263 494 214 498 190" class="iv-tube iv-sonde"/>
+
+<path d="M560 58 C520 58 496 92 500 130 C502 150 494 158 488 170 C484 178 492 182 500 182 C500 194 504 202 516 204 C530 206 540 214 542 232 L540 378 L640 378 L640 96 C632 72 600 58 560 58z" class="iv-skin"/>
+<path d="M498 188 C522 186 542 190 554 202 C566 214 568 250 568 300" class="iv-trachea"/>
+<path d="M498 188 C522 186 542 190 554 202 C566 214 568 250 568 300" class="iv-sonde-in"/>
+<ellipse cx="567" cy="282" rx="11" ry="7" class="iv-cuff"/>
+<path d="M568 300 C548 312 530 330 528 352 M568 300 C588 312 606 330 608 352" class="iv-bronchi"/>
+<path d="M522 320 C506 332 500 360 512 372 C530 378 548 372 552 352 C556 336 548 318 522 320z M614 320 C630 332 636 360 624 372 C606 378 588 372 584 352 C580 336 588 318 614 320z" class="iv-lung"/>
+
+<g class="iv-pin"><circle cx="216" cy="62" r="12"/><text x="216" y="67">1</text></g>
+<g class="iv-pin"><circle cx="236" cy="226" r="12"/><text x="236" y="231">2</text></g>
+<g class="iv-pin"><circle cx="300" cy="350" r="12"/><text x="300" y="355">3</text></g>
+<g class="iv-pin"><circle cx="300" cy="286" r="12"/><text x="300" y="291">4</text></g>
+<g class="iv-pin"><circle cx="436" cy="228" r="12"/><text x="436" y="233">5</text></g>
+<g class="iv-pin"><circle cx="486" cy="286" r="12"/><text x="486" y="291">6</text></g>
+<g class="iv-pin"><circle cx="470" cy="196" r="12"/><text x="470" y="201">7</text></g>
+<g class="iv-pin"><circle cx="594" cy="282" r="12"/><text x="594" y="287">8</text></g>
+</svg>
+<ol><li><span>Écran : mode, réglages (Vt, Fr, PEP, FiO2) et pressions mesurées</span></li><li><span>Alarmes : regarder le patient avant la machine</span></li><li><span>Branche inspiratoire : l'air enrichi en O2 va vers le patient</span></li><li><span>Branche expiratoire : l'air revient au respirateur, qui maintient la PEP</span></li><li><span>Filtre échangeur de chaleur et d'humidité : à changer selon le protocole ou s'il est souillé</span></li><li><span>Capteur d'EtCO2 : la capnographie confirme que la sonde est dans la trachée</span></li><li><span>Sonde d'intubation : repère aux dents (en cm) noté et vérifié à chaque poste</span></li><li><span>Ballonnet gonflé à 20-30 cmH2O : évite les fuites et l'inhalation</span></li></ol>
+<p class="rwarn">Désaturation brutale : pense DOPE (Déplacement de sonde, Obstruction, Pneumothorax, Équipement). Au moindre doute, débrancher et ventiler au BAVU sous O2.</p>
+</section>
 <section class="news2-card"><h2>Modes ventilatoires</h2>
 ${R_tbl(["Mode","Principe","Type"],[
  ["VS","Ventilation spontanée",""],

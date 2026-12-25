@@ -1619,6 +1619,7 @@ search:'<path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" />',
 right:'<path d="m9 18 6-6-6-6" />',
 shield:'<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /> <path d="m9 12 2 2 4-4" />',
 lex:'<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20" /> <path d="m8 13 4-7 4 7" /> <path d="M9.1 11h5.7" />',
+rx:'<path d="M6 3h8l4 4v14H6z" /> <path d="M14 3v4h4" /> <path d="M9 11h3a2 2 0 0 1 0 4H9v-4z" /> <path d="M9 15v3" /> <path d="m11.5 15 3 3" />',
 quiz:'<circle cx="12" cy="12" r="10" /> <path d="M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5" /> <path d="M12 17h.01" />'};
 const ico=k=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg>`;
 /* ===== Accueil : chercher, ouvrir un outil, réviser ===== */
@@ -1637,11 +1638,13 @@ function homeResults(q){
   const nq=norm(q.trim()),tl=[...TOOLS.map(x=>[x[0],x[1],x[2],x[4]]),...PAGES].filter(x=>norm(x[1]+" "+x[3]).includes(nq));
   const top=l=>[...l].sort((a,b)=>norm(b.t).includes(nq)-norm(a.t).includes(nq)); // titres correspondants d'abord
   const fl=f.partial?[]:top(f.list),pl=p.partial?[]:top(p.list),dot='<i class="dot"></i>';
+  const rx=searchIn(RXL,q,r=>RX_TXT.get(r.id)),rl=rx.partial?[]:[...rx.list].sort((a,b)=>rxRank(b,q)-rxRank(a,q));
   const block=(t,rows,more)=>rows.length?`<h2>${t}</h2><div class="hm-list">${rows.join("")}</div>${more||""}`:"";
-  if(!tl.length&&!fl.length&&!pl.length)return `<div class="empty" style="margin-top:20px">Rien pour « ${esc(q.trim())} ». Essaie un seul mot, ou le nom d'un médicament.</div>`;
+  if(!tl.length&&!fl.length&&!pl.length&&!rl.length)return `<div class="empty" style="margin-top:20px">Rien pour « ${esc(q.trim())} ». Essaie un seul mot, ou le nom d'un médicament.</div>`;
   const more=(n,v)=>n>6?`<button class="btn" style="margin-top:10px" data-more="${v}">Voir les ${n} résultats</button>`:"";
   return block("Outils",tl.map(x=>hmRow(`data-home="${x[0]}"`,ico(x[2]),x[1],"")))
     +block("Fiches",fl.slice(0,6).map(x=>hmRow(`data-fiche="${x.id}"`,dot,x.t,CATS[x.cat].n,col(x.cat))),more(fl.length,"list"))
+    +block("Prescriptions",rl.slice(0,4).map(x=>hmRow(`data-rx="${x.id}"`,dot,x.t,RXC[x.c].n,rxCol(x.c))),more(rl.length,"rx"))
     +block("SMUR",pl.slice(0,6).map(x=>hmRow(`data-proto="${x.id}"`,dot,x.t,SMUR_CH[x.ch].n,smurCol(x.ch))),more(pl.length,"smur"));
 }
 let homeIntro=true;
@@ -1663,6 +1666,7 @@ function renderHome(){
       <div class="hm-cols"><div><h2>Urgences et SMUR</h2><div class="hm-list">
         ${hmRow('data-home="schemas"',ico("flow"),"Schémas",`${Object.keys(SMUR_FLOWS).length} algorithmes de prise en charge`)}
         ${hmRow('data-home="proto"',ico("clip"),"Protocoles",`${SMUR.filter(p=>p.ch!=="med").length} conduites à tenir, par thème`)}
+        ${hmRow('data-home="rx"',ico("rx"),"Prescriptions courantes",`${RXL.length} pathologies, prescription type et surveillance`)}
         ${hmRow('data-home="med"',ico("syringe"),"Médicaments",`${SMUR.filter(p=>p.ch==="med").length} médicaments d'urgence`)}</div></div>
       <div><h2>Réviser</h2><div class="hm-list"><div class="hm-prog"><p>${done?`${done} fiche${done>1?"s":""} révisée${done>1?"s":""} sur ${F.length}`:`${F.length} fiches à réviser`}</p><div class="progress"><i style="width:${done/F.length*100}%"></i></div></div>
         ${last?hmRow(`data-fiche="${last.id}"`,ico("book"),"Reprendre",last.t):""}
@@ -1678,7 +1682,8 @@ function renderHome(){
     root.querySelectorAll("[data-home]").forEach(b=>b.onclick=()=>openHome(b.dataset.home));
     root.querySelectorAll("[data-fiche]").forEach(b=>b.onclick=()=>openFiche(b.dataset.fiche,"home"));
     root.querySelectorAll("[data-proto]").forEach(b=>b.onclick=()=>{location.hash=b.dataset.proto});
-    root.querySelectorAll("[data-more]").forEach(b=>b.onclick=()=>{if(b.dataset.more==="list"){state.cat=null;state.q=inp.value}else smurState={ch:null,q:inp.value};go(b.dataset.more)});
+    root.querySelectorAll("[data-rx]").forEach(b=>b.onclick=()=>{location.hash="rx-"+b.dataset.rx});
+    root.querySelectorAll("[data-more]").forEach(b=>b.onclick=()=>{if(b.dataset.more==="list"){state.cat=null;state.q=inp.value}else if(b.dataset.more==="rx"){rxState={q:inp.value,cat:null,open:null}}else smurState={ch:null,q:inp.value};go(b.dataset.more)});
   };
   const upd=()=>{const q=inp.value.trim();body.hidden=q.length>1;res.innerHTML=q.length>1?homeResults(q):"";bind(res)};
   inp.oninput=upd;inp.onkeydown=e=>{if(e.key==="Enter")inp.blur()};
@@ -2452,10 +2457,50 @@ function renderSmurProto(id){
   window.scrollTo(0,0);
 }
 
-function go(v){state.view=v;setTabs(v);if(v==="home")renderHome();else if(v==="quiz")renderQuiz();else if(v==="doses")renderDoses();else if(v==="train")renderTrain();else if(v==="privacy")renderPrivacy();else if(v==="smur")renderSmurList();else renderList(v==="fav");window.scrollTo(0,0)}
+/* ===== Prescriptions courantes (contexte d'urgence) ===== */
+const RXC=window.RX_CATS||{},RXL=window.RX||[];
+const RX_TXT=new Map(RXL.map(r=>[r.id,norm([r.t,r.k,RXC[r.c]?.n||"",...r.g,...r.rx.flat(),...r.ci,...r.s].join(" "))]));
+const rxCol=c=>`var(${(RXC[c]||{}).c||"--accent"})`;
+/* Pertinence : mot entier du titre (3), mot entier des mots-clés (2), début de mot (1), simple fragment (0).
+   « cystite » ne doit pas faire passer « cholécystite » devant la cystite. Chaque mot cherché compte : on garde le plus faible. */
+const rxWords=s=>norm(s).split(/[^a-z0-9]+/).filter(Boolean);
+const RX_W=new Map(RXL.map(r=>[r.id,{t:rxWords(r.t),k:rxWords(r.t+" "+r.k)}]));
+const rxRank=(r,q)=>{const w=RX_W.get(r.id),l=rxWords(q);return l.length?Math.min(...l.map(x=>w.t.includes(x)?3:w.k.includes(x)?2:w.k.some(y=>y.startsWith(x))?1:0)):0};
+let rxState={q:"",cat:null,open:null};
+const rxCard=(r,open)=>`<details class="rx" id="rx-${r.id}" style="--c:${rxCol(r.c)}"${open?" open":""}><summary><h3><small>${esc(RXC[r.c].n)}</small>${esc(r.t)}</h3></summary>
+  <div class="rx-b"><div class="rx-g rx-w"><h4>Gravité : orienter</h4>${ul(r.g)}</div>
+  <div class="rx-w"><h4>Prescription type</h4><ol class="rx-l">${r.rx.map(([a,b])=>`<li><b>${esc(a)}</b><span>${esc(b)}</span></li>`).join("")}</ol></div>
+  <div class="rx-ci"><h4>Précautions</h4>${ul(r.ci)}</div><div class="rx-s"><h4>Surveillance infirmière</h4>${ul(r.s)}</div>
+  <p class="rx-src rx-w">Référence : ${esc(r.src)}</p></div></details>`;
+function renderRx(){
+  const cats=Object.keys(RXC).filter(c=>RXL.some(r=>r.c===c));
+  app.innerHTML=`<section class="hero"><h1>Prescriptions courantes</h1>
+    <p>La prescription type de l'adulte en urgence, les signes qui doivent faire orienter et la surveillance infirmière. Tape une pathologie, un symptôme ou un médicament.</p>
+    <div class="search">${ico("search")}<input id="rq" type="search" enterkeyhint="search" autocomplete="off" placeholder="colique, asthme, cystite, morphine…" value="${esc(rxState.q)}" aria-label="Rechercher une prescription"></div>
+    <div class="chips"><button class="chip" data-rc="" aria-pressed="${!rxState.cat}">Tout</button>${cats.map(c=>`<button class="chip" style="--c:${rxCol(c)}" data-rc="${c}" aria-pressed="${rxState.cat===c}">${esc(RXC[c].n)}</button>`).join("")}</div>
+  </section><div id="rxres"></div>
+  <p class="note">Posologies usuelles de l'adulte à fonction rénale normale, sauf mention. Elles relèvent de la prescription médicale et du protocole du service ; vérifier le RCP.</p>`;
+  const inp=document.getElementById("rq");
+  let tm;inp.addEventListener("input",()=>{clearTimeout(tm);tm=setTimeout(()=>{rxState.q=inp.value;rxState.open=null;updateRx()},100)});
+  inp.addEventListener("keydown",e=>{if(e.key==="Enter"){rxState.q=inp.value;updateRx();inp.blur();const d=app.querySelector("details.rx");if(d){d.open=true;d.scrollIntoView({block:"start"})}}});
+  app.querySelectorAll("[data-rc]").forEach(b=>b.onclick=()=>{rxState.cat=b.dataset.rc||null;app.querySelectorAll("[data-rc]").forEach(c=>c.setAttribute("aria-pressed",String((c.dataset.rc||null)===rxState.cat)));updateRx()});
+  updateRx();
+  if(rxState.open){const d=document.getElementById("rx-"+rxState.open);if(d)setTimeout(()=>d.scrollIntoView({block:"start"}),0)}
+}
+function updateRx(){
+  const box=document.getElementById("rxres");if(!box)return;
+  const base=RXL.filter(r=>!rxState.cat||r.c===rxState.cat),q=rxState.q.trim();
+  let {list,partial}=searchIn(base,q,r=>RX_TXT.get(r.id));
+  list=q?[...list].sort((a,b)=>rxRank(b,q)-rxRank(a,q)):[...list].sort((a,b)=>a.t.localeCompare(b.t,"fr"));
+  const first=list[0]&&rxRank(list[0],q)>0?list[0].id:null;
+  box.innerHTML=`<div class="results"><span><strong>${list.length}</strong> prescription${list.length>1?"s":""}${partial?" · aucune ne contient tous les mots, voici les plus proches":""}</span></div>
+  <section class="rx-list">${list.length?list.map(r=>rxCard(r,r.id===rxState.open||r.id===first||list.length===1)).join(""):`<div class="empty">Rien pour « ${esc(q)} ». Essaie un autre mot.</div>`}</section>`;
+  box.querySelectorAll("details.rx").forEach(d=>d.addEventListener("toggle",()=>{if(d.open)rxState.open=d.id.slice(3)}));
+}
+function go(v){state.view=v;setTabs(v);if(v==="home")renderHome();else if(v==="rx")renderRx();else if(v==="quiz")renderQuiz();else if(v==="doses")renderDoses();else if(v==="train")renderTrain();else if(v==="privacy")renderPrivacy();else if(v==="smur")renderSmurList();else renderList(v==="fav");window.scrollTo(0,0)}
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{if(location.hash)history.replaceState(null,"",location.pathname+location.search);go(b.dataset.view)});
 document.getElementById("home").onclick=()=>{state.cat=null;state.q="";if(location.hash)history.replaceState(null,"",location.pathname+location.search);go("home")};
-function route(){const id=location.hash.slice(1);if(/^rythme/.test(id)){setTabs("train");if(routeRythmes(app,id)){window.scrollTo(0,0);return}}if(id.startsWith("memo-")&&hasMemo(id.slice(5))){setTabs("train");renderMemo(app,id.slice(5));window.scrollTo(0,0);return}if(id==="ecg-ions"&&typeof renderEcgIons==="function"){setTabs("train");renderEcgIons(app,"voir");window.scrollTo(0,0);return}if(id==="resp"&&typeof renderResp==="function"){document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-pressed","false"));renderResp(app,{calc:true});window.scrollTo(0,0);return}if(id==="lexique"&&typeof renderLexique==="function"){document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-pressed","false"));renderLexique();return}if(id==="glasgow"){dosesSub="glasgow";go("doses");return}if(id==="doses"||id==="train"){go(id);return}if(id==="ecg-quiz"){setTabs("train");renderEcgIons(app,"quiz");window.scrollTo(0,0);return}const em=id.match(/^ex-(\w+)$/);if(em){setTabs("train");renderExercise(em[1]);return}if(id==="smur"){go("smur");return}if(SMUR_INDEX.has(id)){setTabs("smur");renderSmurProto(id);return}const gm=id.match(/^guide-(\d+)$/);if(gm){setTabs("smur");renderGuidePage(+gm[1]);return}if(id&&F.some(f=>f.id===id)){setTabs("list");renderFiche(id)}else go(state.view)}
+function route(){const id=location.hash.slice(1);if(id==="rx"||id.startsWith("rx-")){if(id.length>3)rxState.open=id.slice(3);go("rx");return}if(/^rythme/.test(id)){setTabs("train");if(routeRythmes(app,id)){window.scrollTo(0,0);return}}if(id.startsWith("memo-")&&hasMemo(id.slice(5))){setTabs("train");renderMemo(app,id.slice(5));window.scrollTo(0,0);return}if(id==="ecg-ions"&&typeof renderEcgIons==="function"){setTabs("train");renderEcgIons(app,"voir");window.scrollTo(0,0);return}if(id==="resp"&&typeof renderResp==="function"){document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-pressed","false"));renderResp(app,{calc:true});window.scrollTo(0,0);return}if(id==="lexique"&&typeof renderLexique==="function"){document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-pressed","false"));renderLexique();return}if(id==="glasgow"){dosesSub="glasgow";go("doses");return}if(id==="doses"||id==="train"){go(id);return}if(id==="ecg-quiz"){setTabs("train");renderEcgIons(app,"quiz");window.scrollTo(0,0);return}const em=id.match(/^ex-(\w+)$/);if(em){setTabs("train");renderExercise(em[1]);return}if(id==="smur"){go("smur");return}if(SMUR_INDEX.has(id)){setTabs("smur");renderSmurProto(id);return}const gm=id.match(/^guide-(\d+)$/);if(gm){setTabs("smur");renderGuidePage(+gm[1]);return}if(id&&F.some(f=>f.id===id)){setTabs("list");renderFiche(id)}else go(state.view)}
 window.addEventListener("hashchange",route);
 const setHdr=()=>{const h=document.querySelector("header.top");if(h)document.documentElement.style.setProperty("--hdr",(h.offsetHeight+(parseFloat(getComputedStyle(document.body,"::before").height)||0))+"px")};
 /* La bande de la barre d'état reprend la couleur de l'écran affiché ; les onglets actifs restent visibles. */
