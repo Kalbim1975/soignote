@@ -234,6 +234,8 @@ header .tab[aria-pressed="true"]{color:var(--accent)}header .tab[aria-pressed="t
 .hm-row>span{min-width:0}.hm-row b{display:block;font:600 1.12rem/1.25 var(--f-display)}.hm-row small{display:block;font-size:.92rem;color:var(--muted);line-height:1.35}
 .hm-row .dot{width:12px;height:12px;border-radius:50%;background:var(--ct);flex:none;margin:0 12px}
 .hm-ecg{width:100%;display:block;text-align:left;border:0;font:inherit;cursor:pointer;background:var(--field);color:#fff;border-radius:28px;overflow:hidden;padding:20px 20px 0;margin-top:34px}
+.hm-tools+h2+.hm-ecg{margin-top:0}.hm-sang{background:var(--c-hemato);margin-top:14px}.hm-sang span{color:#f7d9dd}
+.hm-cells{display:block;width:calc(100% + 40px);margin:10px -20px 0}.hm-cells g g{animation:hmfloat 4s ease-in-out infinite alternate}@keyframes hmfloat{from{transform:translateY(-6px)}to{transform:translateY(6px)}}@media (prefers-reduced-motion:reduce){.hm-cells g g{animation:none}}
 .hm-ecg b{display:block;font:700 1.6rem/1.1 var(--f-display)}.hm-ecg span{display:block;color:var(--field-mut);margin-top:6px;max-width:34ch}
 .hm-prog{padding:18px 16px 16px}.hm-prog p{margin:0 0 10px;font:600 1.12rem/1.3 var(--f-display)}
 .progress{height:10px;background:var(--soft);border-radius:99px;overflow:hidden}.progress i{display:block;height:100%;min-width:0;background:var(--accent);border-radius:99px;transition:width .3s}
@@ -320,6 +322,7 @@ header .tab[aria-pressed="true"]{color:var(--accent)}header .tab[aria-pressed="t
 <script src="gds.js"></script>
 <script src="resp.js"></script>
 <script src="ecg-ions.js"></script>
+<script src="memos.js"></script>
 <script src="train.js"></script>
 <script>
 const CATS={
@@ -1952,11 +1955,11 @@ quiz:'<circle cx="12" cy="12" r="10" /> <path d="M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-
 const ico=k=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg>`;
 /* ===== Accueil : chercher, ouvrir un outil, réviser ===== */
 const TOOLS=[["dilutions","Dilutions","syringe","calc","calcul volume perfusion débit seringue électrique oxygène"],["gas","Gaz du sang","drops","gds","ph paco2 acidose alcalose"],["news2","NEWS2","news","news2","score gravité constantes"],["resp","Respirateur","wind","","ventilation vni pep"],["edm","État de mal","brain","edm","keppra dépakine gardénal pentothal épilepsie"],["clearance","Clairance","kidney","clearance","créatinine cockcroft rein"],["renal-dose","Dose rénale","pill","renal-dose","posologie insuffisance rénale"],["bmi","IMC","ruler","bmi","surface corporelle poids taille"]];
-const PAGES=[["ecg-ions","ECG et ions","news","tracé potassium calcium magnésium kaliémie torsade"],["lexique","Lexique des abréviations","lex","sigles"],["quiz","Quiz de révision","quiz","questions partiel"],["train","Exercices de calcul","train","entraînement doses gouttes"]];
+const PAGES=[["ecg-ions","ECG et ions","news","tracé potassium calcium magnésium kaliémie torsade"],["memo-sang","Mémo vivant : les cellules du sang","drops","globules rouges blancs plaquettes plasma neutrophiles lymphocytes monocytes éosinophiles basophiles nfs hémogramme formule leucocytaire"],["lexique","Lexique des abréviations","lex","sigles"],["quiz","Quiz de révision","quiz","questions partiel"],["train","Exercices de calcul","train","entraînement doses gouttes"]];
 function openHome(t){
   const tool=TOOLS.find(x=>x[0]===t);
   if(tool&&tool[3]){dosesSub=tool[3];go("doses");return}
-  if(["resp","ecg-ions","lexique"].includes(t)){location.hash=t;return}
+  if(["resp","ecg-ions","lexique","memo-sang"].includes(t)){location.hash=t;return}
   if(t==="schemas"||t==="med"||t==="proto"){smurState={ch:t==="schemas"?"flow":t==="med"?"med":null,q:""};go("smur");return}
   go(t);
 }
@@ -1985,7 +1988,9 @@ function renderHome(){
     <div id="hbody">
       <h2>Outils</h2>
       <div class="hm-tools">${TOOLS.map(t=>`<button class="hm-tool" data-home="${t[0]}"><i>${ico(t[2])}</i>${t[1]}</button>`).join("")}</div>
+      <h2>Mémos vivants</h2>
       <button class="hm-ecg" data-home="ecg-ions"><b>ECG et ions</b><span>Reconnais une dyskaliémie, une dyscalcémie ou une torsade sur le tracé.</span><canvas data-strip="hypomg" aria-hidden="true"></canvas></button>
+      <button class="hm-ecg hm-sang" data-home="memo-sang"><b>Les cellules du sang</b><span>Qui transporte, qui défend, qui arrête le saignement : neuf scènes animées et un quiz.</span>${memoStrip()}</button>
       <div class="hm-cols"><div><h2>Urgences et SMUR</h2><div class="hm-list">
         ${hmRow('data-home="schemas"',ico("flow"),"Schémas",`${Object.keys(SMUR_FLOWS).length} algorithmes de prise en charge`)}
         ${hmRow('data-home="proto"',ico("clip"),"Protocoles",`${SMUR.filter(p=>p.ch!=="med").length} conduites à tenir, par thème`)}
@@ -2843,7 +2848,7 @@ function renderSmurProto(id){
 function go(v){state.view=v;setTabs(v);if(v==="home")renderHome();else if(v==="quiz")renderQuiz();else if(v==="doses")renderDoses();else if(v==="train")renderTrain();else if(v==="privacy")renderPrivacy();else if(v==="smur")renderSmurList();else renderList(v==="fav");window.scrollTo(0,0)}
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{if(location.hash)history.replaceState(null,"",location.pathname+location.search);go(b.dataset.view)});
 document.getElementById("home").onclick=()=>{state.cat=null;state.q="";if(location.hash)history.replaceState(null,"",location.pathname+location.search);go("home")};
-function route(){const id=location.hash.slice(1);if(id==="ecg-ions"&&typeof renderEcgIons==="function"){setTabs("train");renderEcgIons(app,"voir");window.scrollTo(0,0);return}if(id==="resp"&&typeof renderResp==="function"){document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-pressed","false"));renderResp(app,{calc:true});window.scrollTo(0,0);return}if(id==="lexique"&&typeof renderLexique==="function"){document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-pressed","false"));renderLexique();return}if(id==="doses"||id==="train"){go(id);return}if(id==="ecg-quiz"){setTabs("train");renderEcgIons(app,"quiz");window.scrollTo(0,0);return}const em=id.match(/^ex-(\w+)$/);if(em){setTabs("train");renderExercise(em[1]);return}if(id==="smur"){go("smur");return}if(SMUR_INDEX.has(id)){setTabs("smur");renderSmurProto(id);return}const gm=id.match(/^guide-(\d+)$/);if(gm){setTabs("smur");renderGuidePage(+gm[1]);return}if(id&&F.some(f=>f.id===id)){setTabs("list");renderFiche(id)}else go(state.view)}
+function route(){const id=location.hash.slice(1);if(id.startsWith("memo-")&&hasMemo(id.slice(5))){setTabs("train");renderMemo(app,id.slice(5));window.scrollTo(0,0);return}if(id==="ecg-ions"&&typeof renderEcgIons==="function"){setTabs("train");renderEcgIons(app,"voir");window.scrollTo(0,0);return}if(id==="resp"&&typeof renderResp==="function"){document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-pressed","false"));renderResp(app,{calc:true});window.scrollTo(0,0);return}if(id==="lexique"&&typeof renderLexique==="function"){document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-pressed","false"));renderLexique();return}if(id==="doses"||id==="train"){go(id);return}if(id==="ecg-quiz"){setTabs("train");renderEcgIons(app,"quiz");window.scrollTo(0,0);return}const em=id.match(/^ex-(\w+)$/);if(em){setTabs("train");renderExercise(em[1]);return}if(id==="smur"){go("smur");return}if(SMUR_INDEX.has(id)){setTabs("smur");renderSmurProto(id);return}const gm=id.match(/^guide-(\d+)$/);if(gm){setTabs("smur");renderGuidePage(+gm[1]);return}if(id&&F.some(f=>f.id===id)){setTabs("list");renderFiche(id)}else go(state.view)}
 window.addEventListener("hashchange",route);
 const setHdr=()=>{const h=document.querySelector("header.top");if(h)document.documentElement.style.setProperty("--hdr",(h.offsetHeight+(parseFloat(getComputedStyle(document.body,"::before").height)||0))+"px")};
 /* La bande de la barre d'état reprend la couleur de l'écran affiché ; les onglets actifs restent visibles. */
