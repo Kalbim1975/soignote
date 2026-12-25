@@ -1566,18 +1566,30 @@ let state={view:"home",cat:null,q:"",returnView:"list"};
 const app=document.getElementById("app");
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const col=cat=>`var(${CATS[cat].c})`;
-const norm=s=>String(s).normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+const norm=s=>String(s).normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[’‘ʼ]/g,"'").replace(/œ/g,"oe").replace(/æ/g,"ae"); // l'iPhone tape une apostrophe courbe
 
 /* ===== Bases communes ===== */
 /* Lecture d'un nombre saisi (virgule acceptée). allowZero : 0 est une valeur valide. Renvoie null si invalide. */
 const readNum=(v,allowZero=false)=>{const {x}=lireNombre(v);return x===null||(!allowZero&&x===0)?null:x};
 /* Recherche : d'abord les éléments qui contiennent tous les mots, sinon ceux qui en contiennent au moins un. */
+const SEARCH_STOP=new Set("a au aux avec ce c'est comment dans de des du en est et la le les ma mon ou par pour quoi que sur un une pec dose doses posologie traitement fiche".split(" "));
+function searchTerms(q){
+  const l=norm(q).split(/[\s,;+?!.]+/).map(t=>t.replace(/^(?:[cdjlmnst]|qu)'(?=.)/,"")).filter(Boolean),k=l.filter(t=>!SEARCH_STOP.has(t));
+  return k.length?k:l;
+}
+/* Un mot court (AVC, FA, EP) est cherché en entier, puis en début de mot, et seulement ensuite comme simple fragment. */
+function termTest(w,texts){
+  if(w.length>3)return t=>t.includes(w);
+  const e=w.replace(/[^a-z0-9]/g,"\\$&"),whole=new RegExp("(?:^|[^a-z0-9])"+e+"(?![a-z0-9])"),start=new RegExp("(?:^|[^a-z0-9])"+e);
+  return [whole,start].map(x=>t=>x.test(t)).find(f=>texts.some(f))||(t=>t.includes(w));
+}
 function searchIn(items,q,getTxt){
-  const terms=norm(q).split(/[\s,;+]+/).filter(t=>t.length>0);
+  const terms=searchTerms(q);
   if(!terms.length)return {list:items,partial:false};
-  const all=items.filter(x=>{const t=getTxt(x);return terms.every(w=>t.includes(w))});
+  const texts=items.map(getTxt),tests=terms.map(w=>termTest(w,texts));
+  const all=items.filter(x=>{const t=getTxt(x);return tests.every(f=>f(t))});
   if(all.length||terms.length===1)return {list:all,partial:false};
-  const score=x=>{const t=getTxt(x);return terms.filter(w=>t.includes(w)).length};
+  const score=x=>{const t=getTxt(x);return tests.filter(f=>f(t)).length};
   const some=items.map(x=>[x,score(x)]).filter(([,n])=>n>0).sort((a,b)=>b[1]-a[1]).map(([x])=>x);
   return {list:some,partial:some.length>0};
 }
@@ -1624,7 +1636,7 @@ quiz:'<circle cx="12" cy="12" r="10" /> <path d="M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-
 const ico=k=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg>`;
 /* ===== Accueil : chercher, ouvrir un outil, réviser ===== */
 const TOOLS=[["dilutions","Dilutions","syringe","calc","calcul volume perfusion débit seringue électrique oxygène"],["gas","Gaz du sang","drops","gds","ph paco2 acidose alcalose"],["glasgow","Glasgow","eye","glasgow","score conscience coma gcs yeux verbal moteur"],["resp","Respirateur","wind","","ventilation vni pep vac vpc vs-ai cpap modes courbes pression volume"],["edm","État de mal","brain","edm","keppra dépakine gardénal pentothal épilepsie"],["clearance","Clairance","kidney","clearance","créatinine cockcroft rein"],["renal-dose","Dose rénale","pill","renal-dose","posologie insuffisance rénale"],["bmi","IMC","ruler","bmi","surface corporelle poids taille"]];
-const PAGES=[["rythmes","Module ECG : les rythmes","news","electrocardiogramme scope trouble du rythme trace arythmie "+ECG_RYTHMES.map(x=>x[1]+" "+x[2]).join(" ")],["rythmes-cours","Module ECG : les cours","book","ecg lecture trace st territoire"],["ecg-ions","ECG et ions","news","tracé potassium calcium magnésium kaliémie torsade"],["memo-sang","Mémo vivant : les cellules du sang","drops","globules rouges blancs plaquettes plasma neutrophiles lymphocytes monocytes éosinophiles basophiles nfs hémogramme formule leucocytaire"],["lexique","Lexique des abréviations","lex","sigles"],["quiz","Quiz de révision","quiz","questions partiel"],["train","Exercices de calcul","train","entraînement doses gouttes"]];
+const PAGES=[["rx","Prescriptions courantes","rx","prescription prescrire ordonnance"],["rythmes","Module ECG : les rythmes","news","electrocardiogramme scope trouble du rythme trace arythmie "+ECG_RYTHMES.map(x=>x[1]+" "+x[2]).join(" ")],["rythmes-cours","Module ECG : les cours","book","ecg lecture trace st territoire"],["ecg-ions","ECG et ions","news","tracé potassium calcium magnésium kaliémie torsade"],["memo-sang","Mémo vivant : les cellules du sang","drops","globules rouges blancs plaquettes plasma neutrophiles lymphocytes monocytes éosinophiles basophiles nfs hémogramme formule leucocytaire"],["lexique","Lexique des abréviations","lex","sigles"],["quiz","Quiz de révision","quiz","questions partiel"],["train","Exercices de calcul","train","entraînement doses gouttes"]];
 function openHome(t){
   const tool=TOOLS.find(x=>x[0]===t);
   if(tool&&tool[3]){dosesSub=tool[3];go("doses");return}
@@ -1633,19 +1645,64 @@ function openHome(t){
   go(t);
 }
 const hmRow=(attr,icon,t,sub,c="")=>`<button class="hm-row" ${attr} ${c?`style="--c:${c}"`:""}>${icon}<span><b>${esc(t)}</b>${sub?`<small>${esc(sub)}</small>`:""}</span>${ico("right")}</button>`;
+/* Mots courants ou noms de marque absents des fiches, vers le terme employé dans l'application. */
+const HOME_SYN={idm:"infarctus myocarde",kardegic:"aspirine",aspegic:"aspirine",gazometrie:"gaz sang",gds:"gaz sang",cephalee:"migraine",cephalees:"migraine",lumbago:"lombalgie"};
+const HOME_PHRASE=[[/\bmal (?:de |a la )?tete\b/,"migraine"],[/\bmal (?:de |au )?dos\b/,"lombalgie"]];
+/* Développe les abréviations du lexique : « AVC » trouve aussi « Accident vasculaire cérébral ». */
+function homeAlias(q){
+  const ph=HOME_PHRASE.find(([x])=>x.test(norm(q)));if(ph)return ph[1];
+  const t=searchTerms(q),l=t.map(w=>HOME_SYN[w]||(typeof ABBR==="object"&&Object.hasOwn(ABBR,w.toUpperCase())?norm(ABBR[w.toUpperCase()]).split(/[(:;,…]/)[0].trim():w));
+  return l.join(" ")===t.join(" ")?null:l.join(" ");
+}
+const wordsOf=x=>norm(x).split(/[^a-z0-9]+/).filter(Boolean);
+/* Pertinence du titre : mot entier 3, début de mot 1, sinon 0, en moyenne sur les mots cherchés. */
+const titleRank=(t,q)=>{const w=wordsOf(t),l=searchTerms(q).flatMap(wordsOf);return l.length?l.reduce((n,x)=>n+(w.includes(x)?3:w.some(y=>y.startsWith(x))?1:0),0)/l.length:0};
+function homeFind(q){
+  const alias=homeAlias(q),qs=alias?[q,alias]:[q],terms=new Set(qs.flatMap(x=>searchTerms(x).flatMap(wordsOf)));
+  const find=(items,txt,rank)=>{
+    const hit=new Set(qs.flatMap(x=>{const o=searchIn(items,x,txt);return o.partial?[]:o.list}));
+    items.forEach(x=>{if(wordsOf(x.t).every(w=>terms.has(w)))hit.add(x)}); // « dilution noradrénaline » trouve la fiche Noradrénaline
+    const n=new Map([...hit].map(x=>[x,Math.max(...qs.map(y=>rank(x,y)))]));
+    return [...hit].sort((a,b)=>n.get(b)-n.get(a));
+  };
+  const byTitle=(x,y)=>titleRank(x.t,y);
+  const tools=[...TOOLS.map(x=>[x[0],x[1],x[2],x[4]]),...PAGES].filter(x=>{const w=wordsOf(x[1]+" "+x[3]);return qs.some(y=>searchTerms(y).flatMap(wordsOf).every(v=>w.some(z=>z.startsWith(v))))});
+  return {tl:tools,fl:find(F,x=>SEARCH_INDEX.get(x.id),byTitle),rl:find(RXL,x=>RX_TXT.get(x.id),(x,y)=>Math.max(rxRank(x,y),byTitle(x,y))),pl:find(SMUR,x=>SMUR_TXT.get(x.id),byTitle)};
+}
+/* Faute de frappe : mot connu le plus proche (1 lettre d'écart, 2 à partir de 8 lettres). La correction est toujours affichée. */
+let homeVocab=null;
+function editDist(a,b,max){
+  if(Math.abs(a.length-b.length)>max)return max+1;
+  let p=Array.from({length:b.length+1},(_,i)=>i);
+  for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}
+  return p[b.length];
+}
+function homeFix(q){
+  homeVocab=homeVocab||[...new Set([...F.map(x=>x.t),...SMUR.map(x=>x.t),...RXL.map(x=>x.t+" "+x.k),...TOOLS.map(x=>x[1]+" "+x[4]),...PAGES.map(x=>x[1]+" "+x[3]),...Object.keys(HOME_SYN)].flatMap(wordsOf))].filter(w=>w.length>3);
+  let changed=false;
+  const l=searchTerms(q).map(w=>{
+    if(w.length<5||homeVocab.includes(w))return w;
+    const max=w.length<8?1:2;let best=null,d=max+1;
+    for(const v of homeVocab){const n=editDist(w,v,max);if(n<d){d=n;best=v}}
+    if(best)changed=true;return best||w;
+  });
+  return changed?l.join(" "):null;
+}
+let homeQ=""; // recherche réellement affichée (corrigée si besoin), reprise par « Voir plus »
 function homeResults(q){
-  const f=searchIn(F,q,x=>SEARCH_INDEX.get(x.id)),p=searchIn(SMUR,q,x=>SMUR_TXT.get(x.id));
-  const nq=norm(q.trim()),tl=[...TOOLS.map(x=>[x[0],x[1],x[2],x[4]]),...PAGES].filter(x=>norm(x[1]+" "+x[3]).includes(nq));
-  const top=l=>[...l].sort((a,b)=>norm(b.t).includes(nq)-norm(a.t).includes(nq)); // titres correspondants d'abord
-  const fl=f.partial?[]:top(f.list),pl=p.partial?[]:top(p.list),dot='<i class="dot"></i>';
-  const rx=searchIn(RXL,q,r=>RX_TXT.get(r.id)),rl=rx.partial?[]:[...rx.list].sort((a,b)=>rxRank(b,q)-rxRank(a,q));
+  const none=r=>!r.tl.length&&!r.fl.length&&!r.rl.length&&!r.pl.length;
+  let r=homeFind(q),note="";homeQ=q;
+  if(none(r)){const fix=homeFix(q);if(fix){const c=homeFind(fix);if(!none(c)){r=c;homeQ=fix;note=`<p class="hm-note">Rien pour « ${esc(q)} ». Résultats pour <b>« ${esc(fix)} »</b> :</p>`}}}
+  if(none(r))return `<div class="empty" style="margin-top:20px">Rien pour « ${esc(q)} ». Essaie un seul mot, ou le nom d'un médicament.</div>`;
+  const dot='<i class="dot"></i>',{tl,fl,rl,pl}=r;
   const block=(t,rows,more)=>rows.length?`<h2>${t}</h2><div class="hm-list">${rows.join("")}</div>${more||""}`:"";
-  if(!tl.length&&!fl.length&&!pl.length&&!rl.length)return `<div class="empty" style="margin-top:20px">Rien pour « ${esc(q.trim())} ». Essaie un seul mot, ou le nom d'un médicament.</div>`;
-  const more=(n,v)=>n>6?`<button class="btn" style="margin-top:10px" data-more="${v}">Voir les ${n} résultats</button>`:"";
-  return block("Outils",tl.map(x=>hmRow(`data-home="${x[0]}"`,ico(x[2]),x[1],"")))
-    +block("Fiches",fl.slice(0,6).map(x=>hmRow(`data-fiche="${x.id}"`,dot,x.t,CATS[x.cat].n,col(x.cat))),more(fl.length,"list"))
-    +block("Prescriptions",rl.slice(0,4).map(x=>hmRow(`data-rx="${x.id}"`,dot,x.t,RXC[x.c].n,rxCol(x.c))),more(rl.length,"rx"))
-    +block("SMUR",pl.slice(0,6).map(x=>hmRow(`data-proto="${x.id}"`,dot,x.t,SMUR_CH[x.ch].n,smurCol(x.ch))),more(pl.length,"smur"));
+  const more=(n,max,v,t)=>n>max?`<button class="btn" style="margin-top:10px" data-more="${v}">Voir plus dans ${t}</button>`:"";
+  // le groupe dont un titre répond le mieux passe en premier ; à égalité, l'ordre habituel
+  const qs=[homeQ,homeAlias(homeQ)].filter(Boolean),best=l=>Math.max(0,...l.map(t=>Math.max(...qs.map(y=>titleRank(t,y)))));
+  return note+[[best(tl.map(x=>x[1])),block("Outils",tl.map(x=>hmRow(`data-home="${x[0]}"`,ico(x[2]),x[1],"")))],
+    [best(fl.map(x=>x.t)),block("Fiches",fl.slice(0,6).map(x=>hmRow(`data-fiche="${x.id}"`,dot,x.t,CATS[x.cat].n,col(x.cat))),more(fl.length,6,"list","Fiches"))],
+    [best(rl.map(x=>x.t)),block("Prescriptions",rl.slice(0,4).map(x=>hmRow(`data-rx="${x.id}"`,dot,x.t,RXC[x.c].n,rxCol(x.c))),more(rl.length,4,"rx","Prescriptions"))],
+    [best(pl.map(x=>x.t)),block("SMUR",pl.slice(0,6).map(x=>hmRow(`data-proto="${x.id}"`,dot,x.t,SMUR_CH[x.ch].n,smurCol(x.ch))),more(pl.length,6,"smur","SMUR"))]].sort((a,b)=>b[0]-a[0]).map(x=>x[1]).join("");
 }
 let homeIntro=true;
 function renderHome(){
@@ -1653,7 +1710,7 @@ function renderHome(){
   let last=null;try{last=F.find(f=>f.id===localStorage.getItem("soignote-last"))}catch(e){}
   app.innerHTML=`<section class="hm">
     <div class="hm-hero"><div class="hm-brand">Soignote</div><h1>Que cherches-tu ?</h1>
-      <div class="hm-search">${ico("search")}<input id="hq" type="search" placeholder="Patho, médicament, outil…" aria-label="Chercher dans tout Soignote" autocomplete="off"></div>
+      <div class="hm-search">${ico("search")}<input id="hq" type="search" enterkeyhint="search" autocorrect="off" spellcheck="false" placeholder="Patho, médicament, outil…" aria-label="Chercher dans tout Soignote" autocomplete="off"></div>
       <canvas data-strip="normal" aria-hidden="true"></canvas></div>
     <div id="hres" aria-live="polite"></div>
     <div id="hbody">
@@ -1683,9 +1740,11 @@ function renderHome(){
     root.querySelectorAll("[data-fiche]").forEach(b=>b.onclick=()=>openFiche(b.dataset.fiche,"home"));
     root.querySelectorAll("[data-proto]").forEach(b=>b.onclick=()=>{location.hash=b.dataset.proto});
     root.querySelectorAll("[data-rx]").forEach(b=>b.onclick=()=>{location.hash="rx-"+b.dataset.rx});
-    root.querySelectorAll("[data-more]").forEach(b=>b.onclick=()=>{if(b.dataset.more==="list"){state.cat=null;state.q=inp.value}else if(b.dataset.more==="rx"){rxState={q:inp.value,cat:null,open:null}}else smurState={ch:null,q:inp.value};go(b.dataset.more)});
+    root.querySelectorAll("[data-more]").forEach(b=>b.onclick=()=>{if(b.dataset.more==="list"){state.cat=null;state.q=homeQ}else if(b.dataset.more==="rx"){rxState={q:homeQ,cat:null,open:null}}else smurState={ch:null,q:homeQ};go(b.dataset.more)});
   };
-  const upd=()=>{const q=inp.value.trim();body.hidden=q.length>1;res.innerHTML=q.length>1?homeResults(q):"";bind(res)};
+  const upd=()=>{const q=inp.value.trim(),on=q.length>1,sec=body.parentElement;
+    if(on!==sec.classList.contains("searching")){sec.classList.toggle("searching",on);window.scrollTo(0,0)} // en-tête réduit : résultats visibles au-dessus du clavier
+    body.hidden=on;res.innerHTML=q.length>1?homeResults(q):"";bind(res)};
   inp.oninput=upd;inp.onkeydown=e=>{if(e.key==="Enter")inp.blur()};
   bind(body);
   document.getElementById("hpriv").onclick=e=>{e.preventDefault();go("privacy")};
