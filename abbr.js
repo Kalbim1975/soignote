@@ -45,7 +45,7 @@ const ABBR={
 "VVP":"Voie veineuse périphérique","VZV":"Virus varicelle-zona","GABA":"Neurotransmetteur inhibiteur (acide gamma-aminobutyrique)","AC":"Anticorps"
 };
 const ABBR_RE=new RegExp("(?<![A-Za-zÀ-ÿ0-9])("+Object.keys(ABBR).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|")+")(?![A-Za-zÀ-ÿ0-9])","g");
-const ABBR_SKIP="#lexl,button,a,input,textarea,select,label,script,style,abbr,.tab,h1,.hm h2,.fhead h2,.hm-row,.tag,.qcard h2,#exfb";
+const ABBR_SKIP="svg,#lexl,button,a,input,textarea,select,label,script,style,abbr,.tab,h1,.hm h2,.fhead h2,.hm-row,.tag,.qcard h2,#exfb";
 function abbrMark(root){
   if(!root)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>{if(!n.nodeValue.trim())return NodeFilter.FILTER_REJECT;const p=n.parentElement;if(!p||p.closest(ABBR_SKIP))return NodeFilter.FILTER_REJECT;ABBR_RE.lastIndex=0;return ABBR_RE.test(n.nodeValue)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT}});
   const list=[];while(w.nextNode())list.push(w.currentNode);
