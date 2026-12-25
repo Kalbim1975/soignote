@@ -1621,7 +1621,7 @@ lex:'<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H
 quiz:'<circle cx="12" cy="12" r="10" /> <path d="M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5" /> <path d="M12 17h.01" />'};
 const ico=k=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg>`;
 /* ===== Accueil : chercher, ouvrir un outil, réviser ===== */
-const TOOLS=[["dilutions","Dilutions","syringe","calc","calcul volume perfusion débit seringue électrique oxygène"],["gas","Gaz du sang","drops","gds","ph paco2 acidose alcalose"],["news2","NEWS2","news","news2","score gravité constantes"],["resp","Respirateur","wind","","ventilation vni pep"],["edm","État de mal","brain","edm","keppra dépakine gardénal pentothal épilepsie"],["clearance","Clairance","kidney","clearance","créatinine cockcroft rein"],["renal-dose","Dose rénale","pill","renal-dose","posologie insuffisance rénale"],["bmi","IMC","ruler","bmi","surface corporelle poids taille"]];
+const TOOLS=[["dilutions","Dilutions","syringe","calc","calcul volume perfusion débit seringue électrique oxygène"],["gas","Gaz du sang","drops","gds","ph paco2 acidose alcalose"],["news2","NEWS2","news","news2","score gravité constantes"],["resp","Respirateur","wind","","ventilation vni pep vac vpc vs-ai cpap modes courbes pression volume"],["edm","État de mal","brain","edm","keppra dépakine gardénal pentothal épilepsie"],["clearance","Clairance","kidney","clearance","créatinine cockcroft rein"],["renal-dose","Dose rénale","pill","renal-dose","posologie insuffisance rénale"],["bmi","IMC","ruler","bmi","surface corporelle poids taille"]];
 const PAGES=[["rythmes","Module ECG : les rythmes","news","electrocardiogramme scope trouble du rythme trace arythmie "+ECG_RYTHMES.map(x=>x[1]+" "+x[2]).join(" ")],["rythmes-cours","Module ECG : les cours","book","ecg lecture trace st territoire"],["ecg-ions","ECG et ions","news","tracé potassium calcium magnésium kaliémie torsade"],["memo-sang","Mémo vivant : les cellules du sang","drops","globules rouges blancs plaquettes plasma neutrophiles lymphocytes monocytes éosinophiles basophiles nfs hémogramme formule leucocytaire"],["lexique","Lexique des abréviations","lex","sigles"],["quiz","Quiz de révision","quiz","questions partiel"],["train","Exercices de calcul","train","entraînement doses gouttes"]];
 function openHome(t){
   const tool=TOOLS.find(x=>x[0]===t);
@@ -1657,6 +1657,7 @@ function renderHome(){
       <div class="hm-tools">${TOOLS.map(t=>`<button class="hm-tool" data-home="${t[0]}"><i>${ico(t[2])}</i>${t[1]}</button>`).join("")}</div>
       <h2>Mémos vivants</h2>
       <button class="hm-ecg" data-home="rythmes"><b>Module ECG</b><span>${ECG_RYTHMES.length} rythmes animés et expliqués, avec le cœur qui bat, les cours, les ions et un quiz.</span><canvas data-strip="hypomg" aria-hidden="true"></canvas></button>
+      <button class="hm-ecg hm-resp" data-home="resp"><b>Modes du respirateur</b><span>VAC, VPC, VS-AI, CPAP : change l'état du poumon et regarde les courbes réagir.</span><svg class="hm-wave" viewBox="0 0 350 60" aria-hidden="true" fill="none" stroke-width="3" stroke-linejoin="round"><path stroke="#ffd166" d="M0 50H20L24 34L50 12V24H64V50H110L114 34L140 12V24H154V50H180"/><path stroke="#63c9f5" d="M180 50H196Q198 20 206 20H240V50H282Q284 20 292 20H326V50H350"/></svg></button>
       <button class="hm-ecg hm-sang" data-home="memo-sang"><b>Les cellules du sang</b><span>Qui transporte, qui défend, qui arrête le saignement : neuf scènes animées et un quiz.</span>${memoStrip()}</button>
       <div class="hm-cols"><div><h2>Urgences et SMUR</h2><div class="hm-list">
         ${hmRow('data-home="schemas"',ico("flow"),"Schémas",`${Object.keys(SMUR_FLOWS).length} algorithmes de prise en charge`)}
@@ -1764,7 +1765,7 @@ function renderFiche(id){
   document.getElementById("rev").onclick=e=>{document.getElementById("ans").hidden=false;e.target.hidden=true};
   window.scrollTo(0,0);
 }
-const ECG_LINK={fa:"rythme-fa",bav:"rythme-bav3",acr:"rythme-fv",sca:"rythmes-cours","smur-ecg":"rythmes","smur-trc":"rythmes","smur-tachy":"rythmes","smur-brady":"rythmes","smur-acr":"rythme-fv","smur-choc-electrique":"rythmes","smur-dai":"rythme-pm"};
+const ECG_LINK={fa:"rythme-fa",bav:"rythme-bav3",acr:"rythme-fv",sca:"rythmes-cours","smur-ecg":"rythmes","smur-trc":"rythmes","smur-tachy":"rythmes","smur-brady":"rythmes","smur-acr":"rythme-fv","smur-choc-electrique":"rythmes","smur-dai":"rythme-pm","smur-ventil":"resp","smur-vni":"resp"};
 const LBL={pharma:["Mode d'action","Effets indésirables","Surveillance","Bon usage"],fonda:["Le principe","Points clés","Évaluer","Conduite à tenir"]};
 function ficheHTML(f,fav,done){
   const L=LBL[f.cat]||["Comprendre pas à pas","Signes","Examens","Traitement"];
@@ -2505,7 +2506,7 @@ function renderSmurProto(id){
     <button class="back" id="sback">← Guide SMUR</button>
     <div class="fhead"><span class="tag">${esc(SMUR_CH[p.ch].n)}</span><h2>${esc(p.t)}</h2>${p.sub?`<div class="sub">${esc(p.sub)}</div>`:""}
       ${fiches.length?`<div class="smur-links">${fiches.map(f=>`<a class="chip" style="--c:${col(f.cat)};text-decoration:none" href="#${f.id}">Fiche : ${esc(f.t)}</a>`).join("")}</div>`:""}</div>
-    ${ECG_LINK[p.id]?`<p style="margin:14px 0 0"><a class="btn primary" href="#${ECG_LINK[p.id]}" style="text-decoration:none;display:inline-flex;align-items:center">Voir les tracés animés</a></p>`:""}
+    ${ECG_LINK[p.id]?`<p style="margin:14px 0 0"><a class="btn primary" href="#${ECG_LINK[p.id]}" style="text-decoration:none;display:inline-flex;align-items:center">${ECG_LINK[p.id]==="resp"?"Voir les modes animés":"Voir les tracés animés"}</a></p>`:""}
     ${smurFlow(p.id)}
     <div class="blocks">${p.s.map(([h,l])=>`<div class="blk${l.length>3||p.s.length===1?" wide":""}${/^⚠/.test(h)?" alert":""}"><h3>${esc(h)}</h3>${ul(l)}</div>`).join("")}</div>
     ${(()=>{const pg=GUIDE_OK?smurPages(p):[];return pg.length?`<div class="blk wide" style="margin-top:14px"><h3>Schémas et page${pg.length>1?"s":""} du guide</h3><div class="gpages">${pg.map(n=>`<a class="gpage" href="#guide-${n}" data-gp="${n}"><img loading="lazy" src="${gsrc(n)}" alt="Page ${n} du guide">Page ${n}</a>`).join("")}</div></div>`:""})()}
