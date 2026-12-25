@@ -45,8 +45,9 @@ function renderGds(host){
   gdsRun(root);
 }
 function gdsRun(root){
-  const v={};root.querySelectorAll("[data-g]").forEach(el=>v[el.dataset.g]=el.value);
+  const v={};root.querySelectorAll("[data-g]").forEach(el=>v[el.dataset.g]=saisie(el));
   const out=root.querySelector("#gds-res");
+  if(refus(root)){out.innerHTML=`<div class="news2-alert">${BLOQUE}</div>`;return}
   const n=k=>readNum(v[k]);
   const ph=n("ph"),hco3=n("hco3");let pco2=n("pco2"),pao2=n("pao2");
   if(v.pco2u==="kPa"){if(pco2!==null)pco2*=7.5;if(pao2!==null)pao2*=7.5}
