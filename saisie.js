@@ -17,7 +17,7 @@ const lireNombre=v=>{
 };
 /* Limites larges : elles arrêtent les fautes de frappe, pas les valeurs graves. */
 const LIMITES={
-  "news2-rr":[1,80,"/min"],"news2-spo2":[30,100,"%"],"news2-sbp":[30,300,"mmHg"],"news2-pulse":[10,300,"/min"],"news2-temp":[20,45,"°C"],
+  "gl-prev":[3,15,""],
   "cg-age":[15,120,"ans"],"cg-weight":[20,350,"kg"],"cg-creat":r=>r.querySelector("#cg-unit").value==="mg"?[.1,35,"mg/dL"]:[10,3000,"µmol/L"],
   "bmi-weight":[.4,400,"kg"],"bmi-height":[25,250,"cm"],
   "rd-crcl":[1,250,"mL/min"],"rd-interval":[.25,336,"heures"],"rd-reduction":[0,100,"%"],"rd-factor":[.1,20,""],
