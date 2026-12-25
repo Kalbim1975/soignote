@@ -1638,7 +1638,7 @@ function homeResults(q){
   const nq=norm(q.trim()),tl=[...TOOLS.map(x=>[x[0],x[1],x[2],x[4]]),...PAGES].filter(x=>norm(x[1]+" "+x[3]).includes(nq));
   const top=l=>[...l].sort((a,b)=>norm(b.t).includes(nq)-norm(a.t).includes(nq)); // titres correspondants d'abord
   const fl=f.partial?[]:top(f.list),pl=p.partial?[]:top(p.list),dot='<i class="dot"></i>';
-  const rx=searchIn(RXL,q,r=>RX_TXT.get(r.id)),rl=rx.partial?[]:top(rx.list);
+  const rx=searchIn(RXL,q,r=>RX_TXT.get(r.id)),rl=rx.partial?[]:[...rx.list].sort((a,b)=>rxRank(b,q)-rxRank(a,q));
   const block=(t,rows,more)=>rows.length?`<h2>${t}</h2><div class="hm-list">${rows.join("")}</div>${more||""}`:"";
   if(!tl.length&&!fl.length&&!pl.length&&!rl.length)return `<div class="empty" style="margin-top:20px">Rien pour « ${esc(q.trim())} ». Essaie un seul mot, ou le nom d'un médicament.</div>`;
   const more=(n,v)=>n>6?`<button class="btn" style="margin-top:10px" data-more="${v}">Voir les ${n} résultats</button>`:"";
@@ -2461,6 +2461,11 @@ function renderSmurProto(id){
 const RXC=window.RX_CATS||{},RXL=window.RX||[];
 const RX_TXT=new Map(RXL.map(r=>[r.id,norm([r.t,r.k,RXC[r.c]?.n||"",...r.g,...r.rx.flat(),...r.ci,...r.s].join(" "))]));
 const rxCol=c=>`var(${(RXC[c]||{}).c||"--accent"})`;
+/* Pertinence : mot entier du titre (3), mot entier des mots-clés (2), début de mot (1), simple fragment (0).
+   « cystite » ne doit pas faire passer « cholécystite » devant la cystite. Chaque mot cherché compte : on garde le plus faible. */
+const rxWords=s=>norm(s).split(/[^a-z0-9]+/).filter(Boolean);
+const RX_W=new Map(RXL.map(r=>[r.id,{t:rxWords(r.t),k:rxWords(r.t+" "+r.k)}]));
+const rxRank=(r,q)=>{const w=RX_W.get(r.id),l=rxWords(q);return l.length?Math.min(...l.map(x=>w.t.includes(x)?3:w.k.includes(x)?2:w.k.some(y=>y.startsWith(x))?1:0)):0};
 let rxState={q:"",cat:null,open:null};
 const rxCard=(r,open)=>`<details class="rx" id="rx-${r.id}" style="--c:${rxCol(r.c)}"${open?" open":""}><summary><h3><small>${esc(RXC[r.c].n)}</small>${esc(r.t)}</h3></summary>
   <div class="rx-b"><div class="rx-g rx-w"><h4>Gravité : orienter</h4>${ul(r.g)}</div>
@@ -2486,9 +2491,8 @@ function updateRx(){
   const box=document.getElementById("rxres");if(!box)return;
   const base=RXL.filter(r=>!rxState.cat||r.c===rxState.cat),q=rxState.q.trim();
   let {list,partial}=searchIn(base,q,r=>RX_TXT.get(r.id));
-  const words=norm(q).split(/[\s,;+]+/).filter(Boolean),inTitle=r=>words.length&&words.every(w=>norm(r.t+" "+r.k).includes(w));
-  list=q?[...list].sort((a,b)=>inTitle(b)-inTitle(a)):[...list].sort((a,b)=>a.t.localeCompare(b.t,"fr"));
-  const first=list[0]&&inTitle(list[0])?list[0].id:null;
+  list=q?[...list].sort((a,b)=>rxRank(b,q)-rxRank(a,q)):[...list].sort((a,b)=>a.t.localeCompare(b.t,"fr"));
+  const first=list[0]&&rxRank(list[0],q)>0?list[0].id:null;
   box.innerHTML=`<div class="results"><span><strong>${list.length}</strong> prescription${list.length>1?"s":""}${partial?" · aucune ne contient tous les mots, voici les plus proches":""}</span></div>
   <section class="rx-list">${list.length?list.map(r=>rxCard(r,r.id===rxState.open||r.id===first||list.length===1)).join(""):`<div class="empty">Rien pour « ${esc(q)} ». Essaie un autre mot.</div>`}</section>`;
   box.querySelectorAll("details.rx").forEach(d=>d.addEventListener("toggle",()=>{if(d.open)rxState.open=d.id.slice(3)}));

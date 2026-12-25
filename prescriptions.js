@@ -220,7 +220,7 @@ window.RX=[
 {id:"tique",t:"Piqûre de tique et érythème migrant",c:"infectio",k:"Lyme borréliose tique érythème doxycycline",
  g:["Signes neurologiques (paralysie faciale, méningite), cardiaques (BAV) : avis spécialisé"],
  rx:[["Retrait de la tique","Tire-tique, sans produit, puis antisepsie ; pas d'antibioprophylaxie systématique"],
-  ["Érythème migrant","Doxycycline 100 mg × 2/j pendant 14 jours"],["Alternative (grossesse, enfant < 8 ans)","Amoxicilline 1 g × 3/j pendant 14 jours"]],
+  ["Érythème migrant","Doxycycline 100 mg × 2/j pendant 14 jours"],["Alternative (grossesse)","Amoxicilline 1 g × 3/j pendant 14 jours"]],
  ci:["Doxycycline : grossesse, photosensibilisation (protéger du soleil)"],s:["Surveiller le point de piqûre 30 jours"],
  src:"SPILF 2019, borréliose de Lyme"},
 {id:"gea",t:"Gastroentérite et diarrhée aiguë",c:"dig",k:"diarrhée vomissements GEA déshydratation SRO racécadotril Tiorfan",
