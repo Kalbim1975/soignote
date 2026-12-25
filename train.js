@@ -55,12 +55,6 @@ glasgow:{t:"Score de Glasgow",d:"Coter un patient décrit",gen(){
   const y=pick(Y),v=pick(V),m=pick(M),ans=y[0]+v[0]+m[0];
   return {q:`Un patient fictif ${y[1]}, ${v[1]} et ${m[1]}. Quel est son score de Glasgow ?`,unit:"/ 15",ans,tol:0,round:true,
     steps:[`Yeux : ${y[0]} · Verbal : ${v[0]} · Moteur : ${m[0]}`,`Total = ${ans} / 15${ans<=8?" : coma grave, protection des voies aériennes à discuter":""}`]};}},
-news2:{t:"Score NEWS2",d:"Calculer le score à partir de constantes",gen(){
-  const rr=pick([8,10,14,18,22,26]),spo2=pick([90,93,95,97]),o2=pick([0,0,2]),sbp=pick([88,95,105,120,140]),hr=pick([45,72,95,115,135]),cons=pick([0,0,0,3]),t=pick([35,35.8,37,38.4,39.4]);
-  const s={rr:rr<=8?3:rr<=11?1:rr<=20?0:rr<=24?2:3,spo2:spo2<=91?3:spo2<=93?2:spo2<=95?1:0,sbp:sbp<=90?3:sbp<=100?2:sbp<=110?1:sbp<=219?0:3,hr:hr<=40?3:hr<=50?1:hr<=90?0:hr<=110?1:hr<=130?2:3,t:t<=35?3:t<=36?1:t<=38?0:t<=39?1:2};
-  const ans=s.rr+s.spo2+o2+s.sbp+s.hr+cons+s.t;
-  return {q:`Constantes fictives : FR ${rr}/min, SpO2 ${spo2} % (échelle 1) ${o2?"sous O2":"à l'air"}, PAS ${sbp} mmHg, FC ${hr}/min, ${cons?"confusion nouvelle":"alerte"}, T° ${fr(t,1)} °C. Score NEWS2 total ?`,unit:"points",ans,tol:0,round:true,
-    steps:[`FR ${s.rr} + SpO2 ${s.spo2} + O2 ${o2} + PAS ${s.sbp} + FC ${s.hr} + conscience ${cons} + T° ${s.t} = ${ans}`,ans>=7?"≥ 7 : risque élevé, appel médical urgent":ans>=5?"5-6 : risque moyen, évaluation médicale rapide":Object.values(s).includes(3)||cons===3?"Un paramètre à 3 : risque faible-moyen, évaluation médicale":"Risque faible"]};}},
 gds:{t:"Gaz du sang",d:"Identifier le trouble acido-basique",gen(){
   const C=[
    ["pH 7,25 · PaCO2 60 mmHg · HCO3 26 mmol/l","Acidose respiratoire aiguë","pH bas, PaCO2 haute : origine respiratoire. HCO3 peu modifié : pas encore de compensation rénale (aiguë). Ex. : surdosage en morphiniques."],
@@ -76,7 +70,7 @@ gds:{t:"Gaz du sang",d:"Identifier le trouble acido-basique",gen(){
   const choices=shuffle([c[1],...shuffle(labels.filter(l=>l!==c[1])).slice(0,3)]);
   return {q:`Gaz du sang artériel d'un patient fictif : ${c[0]}. Quel est le trouble ?`,choices,good:c[1],steps:[c[2]]};}}
 };
-const EX_ORDER=["volume","gouttes","debit","concentration","pse","psekg","o2","imc","clairance","glasgow","news2","gds"];
+const EX_ORDER=["volume","gouttes","debit","concentration","pse","psekg","o2","imc","clairance","glasgow","gds"];
 
 /* ===================== Interface ===================== */
 const EX_STATS_KEY="soignote-edu-stats";

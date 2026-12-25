@@ -3,8 +3,8 @@
      la copie en cache ne sert qu'hors connexion.
    - Fichiers fixes (manifest, icônes, polices) en « cache d'abord ».
    - À chaque nouvelle version : changer VERSION ci-dessous. Les anciens caches sont supprimés automatiquement. */
-const VERSION = "soignote-v22-2026-12-25";
-const CORE = ["./", "index.html", "boot.js", "saisie.js", "app.js", "smur-med.js", "smur-proto.js", "smur-flows.js", "gds.js", "abbr.js", "resp.js", "resp-modes.js", "ecg-ions.js", "memos.js", "rythmes.js", "train.js", "gsap.min.js", "ocr/tesseract.min.js", "ocr/worker.min.js", "ocr/tesseract-core-simd-lstm.wasm.js", "ocr/eng.traineddata.gz", "fonts/fonts.css", "fonts/gabarito-latin-wght-normal.woff2", "fonts/atkinson-hyperlegible-latin-400-normal.woff2", "fonts/atkinson-hyperlegible-latin-700-normal.woff2", "fonts/atkinson-hyperlegible-latin-400-italic.woff2", "fonts/ibm-plex-mono-latin-500-normal.woff2", "fonts/ibm-plex-mono-latin-600-normal.woff2", "manifest.webmanifest", "icon-192.png", "icon-180.png", "icon-512.png"];
+const VERSION = "soignote-v23-2026-12-25";
+const CORE = ["./", "index.html", "boot.js", "saisie.js", "app.js", "smur-med.js", "smur-proto.js", "smur-flows.js", "gds.js", "abbr.js", "resp.js", "resp-modes.js", "ecg-ions.js", "memos.js", "rythmes.js", "train.js", "glasgow.js", "gsap.min.js", "ocr/tesseract.min.js", "ocr/worker.min.js", "ocr/tesseract-core-simd-lstm.wasm.js", "ocr/eng.traineddata.gz", "fonts/fonts.css", "fonts/gabarito-latin-wght-normal.woff2", "fonts/atkinson-hyperlegible-latin-400-normal.woff2", "fonts/atkinson-hyperlegible-latin-700-normal.woff2", "fonts/atkinson-hyperlegible-latin-400-italic.woff2", "fonts/ibm-plex-mono-latin-500-normal.woff2", "fonts/ibm-plex-mono-latin-600-normal.woff2", "manifest.webmanifest", "icon-192.png", "icon-180.png", "icon-512.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

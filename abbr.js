@@ -28,7 +28,7 @@ const ABBR={
 "IV":"Intraveineuse","IVD":"Intraveineuse directe","IVL":"Intraveineuse lente","IVSE":"Intraveineuse à la seringue électrique","LCR":"Liquide céphalo-rachidien",
 "LDH":"Lactate déshydrogénase","LDL":"Lipoprotéines de basse densité (« mauvais cholestérol »)","LP":"Libération prolongée","MACOCHA":"Score de prédiction d'intubation difficile",
 "MEOPA":"Mélange équimolaire oxygène–protoxyde d'azote","MICI":"Maladie inflammatoire chronique de l'intestin (Crohn, RCH)","NFS":"Numération formule sanguine",
-"NIHSS":"Score de gravité neurologique de l'AVC","NEWS2":"National Early Warning Score 2 : score d'alerte de dégradation","OAP":"Œdème aigu du poumon",
+"NIHSS":"Score de gravité neurologique de l'AVC","OAP":"Œdème aigu du poumon",
 "PA":"Pression artérielle","PAD":"Pression artérielle diastolique","PAM":"Pression artérielle moyenne","PAS":"Pression artérielle systolique","PaCO2":"Pression artérielle en CO2",
 "PaO2":"Pression artérielle en oxygène","PCA":"Analgésie contrôlée par le patient","PCR":"Test d'amplification génique (Polymerase Chain Reaction)","PEP":"Pression expiratoire positive",
 "PL":"Ponction lombaire","PLS":"Position latérale de sécurité","PO":"Per os (par la bouche)","PPC":"Pression de perfusion cérébrale","PPSB":"Concentré de complexe prothrombinique (facteurs II, VII, IX, X)",
