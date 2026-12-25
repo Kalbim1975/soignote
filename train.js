@@ -86,10 +86,12 @@ function renderTrain(){
   app.innerHTML=`<section class="hm"><div class="hero"><h1>Exercices</h1><p>Entraîne-toi sur les fiches, les tracés ECG et les calculs de doses.</p></div>
     <h2 style="margin-top:22px">Quiz</h2><div class="hm-list">
       ${hmRow('id="tq"',ico("quiz"),"Questions de partiel","10 questions, les fiches à revoir d'abord")}
-      ${hmRow('id="te"',ico("news"),"Tracés ECG","Trouve le trouble ionique en 6 tracés")}</div>
+      ${hmRow('id="tr"',ico("news"),"Rythmes au scope","Reconnais 10 rythmes en mouvement")}
+      ${hmRow('id="te"',ico("news"),"ECG et ions","Trouve le trouble ionique en 6 tracés")}</div>
     <h2>Calculs</h2><div class="hm-list">${EX_ORDER.map(k=>{const e=EX[k],s=exStats[k]||{};return hmRow(`data-ex="${k}"`,ico("calc"),e.t,s.n?`${s.ok||0} sur ${s.n} réussis`:e.d)}).join("")}</div>
     <p class="note">Les exercices portent sur des patients fictifs, générés au hasard, avec la correction pas à pas.</p></section>`;
   document.getElementById("tq").onclick=()=>go("quiz");
+  document.getElementById("tr").onclick=()=>{location.hash="rythmes-quiz"};
   document.getElementById("te").onclick=()=>{location.hash="ecg-quiz"};
   app.querySelectorAll("[data-ex]").forEach(b=>b.onclick=()=>{location.hash="ex-"+b.dataset.ex});
 }
