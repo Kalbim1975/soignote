@@ -322,6 +322,7 @@ header .tab[aria-pressed="true"]{color:var(--accent)}header .tab[aria-pressed="t
 <script src="gds.js"></script>
 <script src="resp.js"></script>
 <script src="ecg-ions.js"></script>
+<script src="rythmes.js"></script>
 <script src="memos.js"></script>
 <script src="train.js"></script>
 <script>
@@ -1955,11 +1956,11 @@ quiz:'<circle cx="12" cy="12" r="10" /> <path d="M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-
 const ico=k=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg>`;
 /* ===== Accueil : chercher, ouvrir un outil, réviser ===== */
 const TOOLS=[["dilutions","Dilutions","syringe","calc","calcul volume perfusion débit seringue électrique oxygène"],["gas","Gaz du sang","drops","gds","ph paco2 acidose alcalose"],["news2","NEWS2","news","news2","score gravité constantes"],["resp","Respirateur","wind","","ventilation vni pep"],["edm","État de mal","brain","edm","keppra dépakine gardénal pentothal épilepsie"],["clearance","Clairance","kidney","clearance","créatinine cockcroft rein"],["renal-dose","Dose rénale","pill","renal-dose","posologie insuffisance rénale"],["bmi","IMC","ruler","bmi","surface corporelle poids taille"]];
-const PAGES=[["ecg-ions","ECG et ions","news","tracé potassium calcium magnésium kaliémie torsade"],["memo-sang","Mémo vivant : les cellules du sang","drops","globules rouges blancs plaquettes plasma neutrophiles lymphocytes monocytes éosinophiles basophiles nfs hémogramme formule leucocytaire"],["lexique","Lexique des abréviations","lex","sigles"],["quiz","Quiz de révision","quiz","questions partiel"],["train","Exercices de calcul","train","entraînement doses gouttes"]];
+const PAGES=[["rythmes","Module ECG : les rythmes","news","electrocardiogramme scope trouble du rythme trace arythmie "+ECG_RYTHMES.map(x=>x[1]+" "+x[2]).join(" ")],["rythmes-cours","Module ECG : les cours","book","ecg lecture trace st territoire"],["ecg-ions","ECG et ions","news","tracé potassium calcium magnésium kaliémie torsade"],["memo-sang","Mémo vivant : les cellules du sang","drops","globules rouges blancs plaquettes plasma neutrophiles lymphocytes monocytes éosinophiles basophiles nfs hémogramme formule leucocytaire"],["lexique","Lexique des abréviations","lex","sigles"],["quiz","Quiz de révision","quiz","questions partiel"],["train","Exercices de calcul","train","entraînement doses gouttes"]];
 function openHome(t){
   const tool=TOOLS.find(x=>x[0]===t);
   if(tool&&tool[3]){dosesSub=tool[3];go("doses");return}
-  if(["resp","ecg-ions","lexique","memo-sang"].includes(t)){location.hash=t;return}
+  if(["resp","ecg-ions","lexique","memo-sang","rythmes","rythmes-cours"].includes(t)){location.hash=t;return}
   if(t==="schemas"||t==="med"||t==="proto"){smurState={ch:t==="schemas"?"flow":t==="med"?"med":null,q:""};go("smur");return}
   go(t);
 }
@@ -1989,7 +1990,7 @@ function renderHome(){
       <h2>Outils</h2>
       <div class="hm-tools">${TOOLS.map(t=>`<button class="hm-tool" data-home="${t[0]}"><i>${ico(t[2])}</i>${t[1]}</button>`).join("")}</div>
       <h2>Mémos vivants</h2>
-      <button class="hm-ecg" data-home="ecg-ions"><b>ECG et ions</b><span>Reconnais une dyskaliémie, une dyscalcémie ou une torsade sur le tracé.</span><canvas data-strip="hypomg" aria-hidden="true"></canvas></button>
+      <button class="hm-ecg" data-home="rythmes"><b>Module ECG</b><span>${ECG_RYTHMES.length} rythmes animés et expliqués, avec le cœur qui bat, les cours, les ions et un quiz.</span><canvas data-strip="hypomg" aria-hidden="true"></canvas></button>
       <button class="hm-ecg hm-sang" data-home="memo-sang"><b>Les cellules du sang</b><span>Qui transporte, qui défend, qui arrête le saignement : neuf scènes animées et un quiz.</span>${memoStrip()}</button>
       <div class="hm-cols"><div><h2>Urgences et SMUR</h2><div class="hm-list">
         ${hmRow('data-home="schemas"',ico("flow"),"Schémas",`${Object.keys(SMUR_FLOWS).length} algorithmes de prise en charge`)}
@@ -2096,6 +2097,7 @@ function renderFiche(id){
   document.getElementById("rev").onclick=e=>{document.getElementById("ans").hidden=false;e.target.hidden=true};
   window.scrollTo(0,0);
 }
+const ECG_LINK={fa:"rythme-fa",bav:"rythme-bav3",acr:"rythme-fv",sca:"rythmes-cours","smur-ecg":"rythmes","smur-trc":"rythmes","smur-tachy":"rythmes","smur-brady":"rythmes","smur-acr":"rythme-fv","smur-choc-electrique":"rythmes","smur-dai":"rythme-pm"};
 const LBL={pharma:["Mode d'action","Effets indésirables","Surveillance","Bon usage"],fonda:["Le principe","Points clés","Évaluer","Conduite à tenir"]};
 function ficheHTML(f,fav,done){
   const L=LBL[f.cat]||["Comprendre pas à pas","Signes","Examens","Traitement"];
@@ -2107,7 +2109,7 @@ function ficheHTML(f,fav,done){
       <button class="btn" id="done" aria-pressed="${done}">${done?"✓ Révisée":"Marquer révisée"}</button></div></div>
       <figure class="map">${bodyMap(zonesOf(f))}<figcaption><b>Où ça se passe</b>${zonesOf(f).map(z=>ZLAB[z]).join(" · ")}</figcaption></figure></div>
 </div>
-    ${f.id==="sca"?ecgSTPanel():""}
+    ${f.id==="sca"?ecgSTPanel():""}${ECG_LINK[f.id]?`<p style="margin:14px 0 0"><a class="btn primary" href="#${ECG_LINK[f.id]}" style="text-decoration:none;display:inline-flex;align-items:center">Voir le tracé animé</a></p>`:""}
     <div class="blocks">
       <div class="blk wide"><h3><span class="n">1</span>${L[0]}</h3><div class="flow">${f.meca.map((m,i)=>`${i?'<span class="arr">→</span>':""}<span class="step">${esc(m)}</span>`).join("")}</div></div>
       <div class="blk"><h3><span class="n">2</span>${L[1]}</h3>${ul(f.signes)}</div>
@@ -2834,6 +2836,7 @@ function renderSmurProto(id){
     <button class="back" id="sback">← Guide SMUR</button>
     <div class="fhead"><span class="tag">${esc(SMUR_CH[p.ch].n)}</span><h2>${esc(p.t)}</h2>${p.sub?`<div class="sub">${esc(p.sub)}</div>`:""}
       ${fiches.length?`<div class="smur-links">${fiches.map(f=>`<a class="chip" style="--c:${col(f.cat)};text-decoration:none" href="#${f.id}">Fiche : ${esc(f.t)}</a>`).join("")}</div>`:""}</div>
+    ${ECG_LINK[p.id]?`<p style="margin:14px 0 0"><a class="btn primary" href="#${ECG_LINK[p.id]}" style="text-decoration:none;display:inline-flex;align-items:center">Voir les tracés animés</a></p>`:""}
     ${smurFlow(p.id)}
     <div class="blocks">${p.s.map(([h,l])=>`<div class="blk${l.length>3||p.s.length===1?" wide":""}${/^⚠/.test(h)?" alert":""}"><h3>${esc(h)}</h3>${ul(l)}</div>`).join("")}</div>
     ${(()=>{const pg=GUIDE_OK?smurPages(p):[];return pg.length?`<div class="blk wide" style="margin-top:14px"><h3>Schémas et page${pg.length>1?"s":""} du guide</h3><div class="gpages">${pg.map(n=>`<a class="gpage" href="#guide-${n}" data-gp="${n}"><img loading="lazy" src="${gsrc(n)}" alt="Page ${n} du guide">Page ${n}</a>`).join("")}</div></div>`:""})()}
@@ -2848,7 +2851,7 @@ function renderSmurProto(id){
 function go(v){state.view=v;setTabs(v);if(v==="home")renderHome();else if(v==="quiz")renderQuiz();else if(v==="doses")renderDoses();else if(v==="train")renderTrain();else if(v==="privacy")renderPrivacy();else if(v==="smur")renderSmurList();else renderList(v==="fav");window.scrollTo(0,0)}
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{if(location.hash)history.replaceState(null,"",location.pathname+location.search);go(b.dataset.view)});
 document.getElementById("home").onclick=()=>{state.cat=null;state.q="";if(location.hash)history.replaceState(null,"",location.pathname+location.search);go("home")};
-function route(){const id=location.hash.slice(1);if(id.startsWith("memo-")&&hasMemo(id.slice(5))){setTabs("train");renderMemo(app,id.slice(5));window.scrollTo(0,0);return}if(id==="ecg-ions"&&typeof renderEcgIons==="function"){setTabs("train");renderEcgIons(app,"voir");window.scrollTo(0,0);return}if(id==="resp"&&typeof renderResp==="function"){document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-pressed","false"));renderResp(app,{calc:true});window.scrollTo(0,0);return}if(id==="lexique"&&typeof renderLexique==="function"){document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-pressed","false"));renderLexique();return}if(id==="doses"||id==="train"){go(id);return}if(id==="ecg-quiz"){setTabs("train");renderEcgIons(app,"quiz");window.scrollTo(0,0);return}const em=id.match(/^ex-(\w+)$/);if(em){setTabs("train");renderExercise(em[1]);return}if(id==="smur"){go("smur");return}if(SMUR_INDEX.has(id)){setTabs("smur");renderSmurProto(id);return}const gm=id.match(/^guide-(\d+)$/);if(gm){setTabs("smur");renderGuidePage(+gm[1]);return}if(id&&F.some(f=>f.id===id)){setTabs("list");renderFiche(id)}else go(state.view)}
+function route(){const id=location.hash.slice(1);if(/^rythme/.test(id)){setTabs("train");if(routeRythmes(app,id)){window.scrollTo(0,0);return}}if(id.startsWith("memo-")&&hasMemo(id.slice(5))){setTabs("train");renderMemo(app,id.slice(5));window.scrollTo(0,0);return}if(id==="ecg-ions"&&typeof renderEcgIons==="function"){setTabs("train");renderEcgIons(app,"voir");window.scrollTo(0,0);return}if(id==="resp"&&typeof renderResp==="function"){document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-pressed","false"));renderResp(app,{calc:true});window.scrollTo(0,0);return}if(id==="lexique"&&typeof renderLexique==="function"){document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-pressed","false"));renderLexique();return}if(id==="doses"||id==="train"){go(id);return}if(id==="ecg-quiz"){setTabs("train");renderEcgIons(app,"quiz");window.scrollTo(0,0);return}const em=id.match(/^ex-(\w+)$/);if(em){setTabs("train");renderExercise(em[1]);return}if(id==="smur"){go("smur");return}if(SMUR_INDEX.has(id)){setTabs("smur");renderSmurProto(id);return}const gm=id.match(/^guide-(\d+)$/);if(gm){setTabs("smur");renderGuidePage(+gm[1]);return}if(id&&F.some(f=>f.id===id)){setTabs("list");renderFiche(id)}else go(state.view)}
 window.addEventListener("hashchange",route);
 const setHdr=()=>{const h=document.querySelector("header.top");if(h)document.documentElement.style.setProperty("--hdr",(h.offsetHeight+(parseFloat(getComputedStyle(document.body,"::before").height)||0))+"px")};
 /* La bande de la barre d'état reprend la couleur de l'écran affiché ; les onglets actifs restent visibles. */

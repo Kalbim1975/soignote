@@ -223,7 +223,7 @@ window.mountEcgStrips=function(root){stop();traces=[...root.querySelectorAll("ca
 window.renderEcgIons=function(host,which){
   if(which)tab=which;
   host.innerHTML=`${STYLE}<section class="ei"><h1>ECG et ions</h1><p class="lead">Ce que le potassium, le calcium et le magnésium changent sur le tracé. La zone colorée montre l'endroit à regarder.</p>
-  <nav class="subtabs" aria-label="ECG et ions"><button class="tab" data-et="voir">Tracés</button><button class="tab" data-et="quiz">Quiz</button></nav><div id="ei-body"></div></section>`;
+  ${window.ecgTabs?ecgTabs("ecg-ions"):""}<nav class="subtabs" aria-label="ECG et ions"><button class="tab" data-et="voir">Tracés</button><button class="tab" data-et="quiz">Quiz des ions</button></nav><div id="ei-body"></div></section>`;
   const paintTabs=()=>host.querySelectorAll("[data-et]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.et===tab)));
   host.querySelectorAll("[data-et]").forEach(b=>b.onclick=()=>{tab=b.dataset.et;paintTabs();view(host)});
   paintTabs();view(host);
