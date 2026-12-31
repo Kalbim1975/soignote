@@ -3,14 +3,28 @@
      la copie en cache sert hors connexion, ou si le réseau ne répond pas en 3 secondes.
    - Fichiers fixes (manifest, icônes, polices) en « cache d'abord ».
    - À chaque nouvelle version : changer VERSION ci-dessous. Les anciens caches sont supprimés automatiquement. */
-const VERSION = "soignote-v29-2026-12-31";
+const VERSION = "soignote-v30-2026-12-31";
 const CORE = ["./", "index.html", "boot.js", "saisie.js", "app.js", "prescriptions.js", "smur-med.js", "smur-proto.js", "smur-flows.js", "gds.js", "abbr.js", "resp.js", "resp-modes.js", "ecg-ions.js", "memos.js", "rythmes.js", "train.js", "glasgow.js", "gsap.min.js", "ocr/tesseract.min.js", "ocr/worker.min.js", "ocr/tesseract-core-simd-lstm.wasm.js", "ocr/eng.traineddata.gz", "fonts/fonts.css", "fonts/gabarito-latin-wght-normal.woff2", "fonts/atkinson-hyperlegible-latin-400-normal.woff2", "fonts/atkinson-hyperlegible-latin-700-normal.woff2", "fonts/atkinson-hyperlegible-latin-400-italic.woff2", "fonts/ibm-plex-mono-latin-500-normal.woff2", "fonts/ibm-plex-mono-latin-600-normal.woff2", "manifest.webmanifest", "icon-192.png", "icon-180.png", "icon-512.png"];
 
+/* L'application doit s'ouvrir sans réseau. Une nouvelle version ne remplace l'ancienne que si tous ses fichiers
+   sont enregistrés : si le réseau lâche en route, l'installation échoue, l'ancienne copie complète reste en service
+   et le téléphone réessaiera. Seuls la lecture de photo (ocr/) et les icônes peuvent manquer sans bloquer l'ouverture. */
+const optional = (url) => url.startsWith("ocr/") || url.startsWith("icon-");
+async function store(cache, url) {
+  try {
+    await cache.add(new Request(url, { cache: "reload" }));
+  } catch (e) {
+    if (!optional(url)) throw e;
+    const old = await caches.match(url); // fichier lourd et stable : on garde celui de la version précédente
+    if (old) await cache.put(url, old);
+  }
+}
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(VERSION)
-      .then((cache) => Promise.all(CORE.map((url) => cache.add(new Request(url, { cache: "reload" })).catch(() => {}))))
+      .then((cache) => Promise.all(CORE.map((url) => store(cache, url))))
       .then(() => self.skipWaiting())
+      .catch(async (e) => { await caches.delete(VERSION); throw e; })
   );
 });
 
