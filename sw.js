@@ -3,7 +3,7 @@
      la copie en cache sert hors connexion, ou si le réseau ne répond pas en 3 secondes.
    - Fichiers fixes (manifest, icônes, polices) en « cache d'abord ».
    - À chaque nouvelle version : changer VERSION ci-dessous. Les anciens caches sont supprimés automatiquement. */
-const VERSION = "soignote-v33-2027-01-01";
+const VERSION = "soignote-v34-2027-01-01";
 // Indispensable pour ouvrir l'application sans réseau : environ 1 Mo.
 const CORE = ["./", "index.html", "boot.js", "saisie.js", "app.js", "prescriptions.js", "cours.js", "smur-med.js", "smur-proto.js", "smur-flows.js", "gds.js", "abbr.js", "resp.js", "resp-modes.js", "ecg-ions.js", "memos.js", "rythmes.js", "train.js", "glasgow.js", "gsap.min.js", "fonts/fonts.css", "fonts/gabarito-latin-wght-normal.woff2", "fonts/atkinson-hyperlegible-latin-400-normal.woff2", "fonts/atkinson-hyperlegible-latin-700-normal.woff2", "fonts/atkinson-hyperlegible-latin-400-italic.woff2", "fonts/ibm-plex-mono-latin-500-normal.woff2", "fonts/ibm-plex-mono-latin-600-normal.woff2", "manifest.webmanifest"];
 // Lecture de photo et icônes : plusieurs Mo, chargés ensuite. Ils ne doivent jamais retarder l'usage sans réseau.
