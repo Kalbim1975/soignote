@@ -40,14 +40,19 @@ const ABBR={
 "SRO":"Soluté de réhydratation orale","SSH":"Sérum salé hypertonique","ST":"Segment ST de l'ECG (sus-décalage = infarctus en cours)","TA":"Tension artérielle, ou trou anionique",
 "TAVI":"Remplacement percutané de la valve aortique","TC":"Traumatisme crânien","TCA":"Temps de céphaline activée","TDM":"Tomodensitométrie (scanner)",
 "TEP":"Tomographie par émission de positons","TIH":"Thrombopénie induite par l'héparine","TP":"Taux de prothrombine","TSH":"Hormone thyréostimulante",
-"TV":"Tachycardie ventriculaire","TVP":"Thrombose veineuse profonde","VD":"Ventricule droit","VG":"Ventricule gauche","VHB":"Virus de l'hépatite B","VHC":"Virus de l'hépatite C",
+"TV":"Tachycardie ventriculaire","TVP":"Thrombose veineuse profonde","OD":"Oreillette droite","OG":"Oreillette gauche","VD":"Ventricule droit","VG":"Ventricule gauche","VHB":"Virus de l'hépatite B","VHC":"Virus de l'hépatite C",
 "VIH":"Virus de l'immunodéficience humaine","VNI":"Ventilation non invasive","VRS":"Virus respiratoire syncytial","VS":"Vitesse de sédimentation","VVC":"Voie veineuse centrale",
 "VVP":"Voie veineuse périphérique","VZV":"Virus varicelle-zona","GABA":"Neurotransmetteur inhibiteur (acide gamma-aminobutyrique)","AC":"Anticorps"
 };
 const ABBR_RE=new RegExp("(?<![A-Za-zÀ-ÿ0-9])("+Object.keys(ABBR).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|")+")(?![A-Za-zÀ-ÿ0-9])","g");
 const ABBR_SKIP="svg,#lexl,button,a,input,textarea,select,label,script,style,abbr,.tab,h1,.hm h2,.fhead h2,.hm-row,.tag,.qcard h2,#exfb";
+/* Typographie : un « : » ou un « ? » ne doit pas se retrouver seul en début de ligne. */
+function typoFix(root){
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>/ [:;?!»·→%]|« /.test(n.nodeValue)&&!n.parentElement.closest("svg,script,style,textarea,select")?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT});
+  while(w.nextNode()){const n=w.currentNode;n.nodeValue=n.nodeValue.replace(/ (?=[:;?!»·→%])/g,"\u00a0").replace(/« /g,"«\u00a0")}
+}
 function abbrMark(root){
-  if(!root)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>{if(!n.nodeValue.trim())return NodeFilter.FILTER_REJECT;const p=n.parentElement;if(!p||p.closest(ABBR_SKIP))return NodeFilter.FILTER_REJECT;ABBR_RE.lastIndex=0;return ABBR_RE.test(n.nodeValue)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT}});
+  if(!root)return;typoFix(root);const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>{if(!n.nodeValue.trim())return NodeFilter.FILTER_REJECT;const p=n.parentElement;if(!p||p.closest(ABBR_SKIP))return NodeFilter.FILTER_REJECT;ABBR_RE.lastIndex=0;return ABBR_RE.test(n.nodeValue)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT}});
   const list=[];while(w.nextNode())list.push(w.currentNode);
   for(const n of list){const t=n.nodeValue,f=document.createDocumentFragment();let last=0;ABBR_RE.lastIndex=0;let m;
     while((m=ABBR_RE.exec(t))){if(m.index>last)f.appendChild(document.createTextNode(t.slice(last,m.index)));const a=document.createElement("abbr");a.className="ab";a.textContent=m[1];a.title=ABBR[m[1]];a.tabIndex=0;f.appendChild(a);last=m.index+m[1].length}
