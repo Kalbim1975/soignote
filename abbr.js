@@ -40,7 +40,7 @@ const ABBR={
 "SRO":"Soluté de réhydratation orale","SSH":"Sérum salé hypertonique","ST":"Segment ST de l'ECG (sus-décalage = infarctus en cours)","TA":"Tension artérielle, ou trou anionique",
 "TAVI":"Remplacement percutané de la valve aortique","TC":"Traumatisme crânien","TCA":"Temps de céphaline activée","TDM":"Tomodensitométrie (scanner)",
 "TEP":"Tomographie par émission de positons","TIH":"Thrombopénie induite par l'héparine","TP":"Taux de prothrombine","TSH":"Hormone thyréostimulante",
-"TV":"Tachycardie ventriculaire","TVP":"Thrombose veineuse profonde","OD":"Oreillette droite","OG":"Oreillette gauche","VD":"Ventricule droit","VG":"Ventricule gauche","VHB":"Virus de l'hépatite B","VHC":"Virus de l'hépatite C",
+"TV":"Tachycardie ventriculaire","MTEV":"Maladie thromboembolique veineuse : phlébite (thrombose veineuse profonde) et embolie pulmonaire","TVP":"Thrombose veineuse profonde","OD":"Oreillette droite","OG":"Oreillette gauche","VD":"Ventricule droit","VG":"Ventricule gauche","VHB":"Virus de l'hépatite B","VHC":"Virus de l'hépatite C",
 "VIH":"Virus de l'immunodéficience humaine","VNI":"Ventilation non invasive","VRS":"Virus respiratoire syncytial","VS":"Vitesse de sédimentation","VVC":"Voie veineuse centrale",
 "VVP":"Voie veineuse périphérique","VZV":"Virus varicelle-zona","GABA":"Neurotransmetteur inhibiteur (acide gamma-aminobutyrique)","AC":"Anticorps"
 };
