@@ -1713,6 +1713,7 @@ function renderHome(){
     <div class="hm-hero"><div class="hm-brand">Soignote</div><h1>Que cherches-tu ?</h1>
       <div class="hm-search">${ico("search")}<input id="hq" type="search" enterkeyhint="search" autocorrect="off" spellcheck="false" placeholder="Patho, médicament, outil…" aria-label="Chercher dans tout Soignote" autocomplete="off"></div>
       <canvas data-strip="normal" aria-hidden="true"></canvas></div>
+    <p id="offl" class="offl" role="status"></p>
     <div id="hres" aria-live="polite"></div>
     <div id="hbody">
       <h2>Outils</h2>
@@ -1736,6 +1737,7 @@ function renderHome(){
       <div class="hm-spes">${cats.map(c=>{const n=F.filter(f=>f.cat===c).length;return `<button class="hm-spe" style="--c:${col(c)}" data-cat-home="${c}">${CATS[c].n}<small>${n} fiche${n>1?"s":""}</small></button>`}).join("")}</div>
       <div class="hm-foot"><a href="#lexique">${ico("lex")}Lexique des abréviations</a><a href="#" id="hpriv">${ico("shield")}Confidentialité et sécurité</a></div>
     </div></section>`;
+  if(window.peindreEtat)peindreEtat();
   const inp=document.getElementById("hq"),res=document.getElementById("hres"),body=document.getElementById("hbody");
   const bind=root=>{
     root.querySelectorAll("[data-home]").forEach(b=>b.onclick=()=>openHome(b.dataset.home));
